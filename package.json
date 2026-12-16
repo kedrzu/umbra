@@ -7,10 +7,18 @@
   },
   "type": "module",
   "dependencies": {
-    "@nzyme/cli-core": "^0.17.1",
-    "@nzyme/gmail-cli": "^0.17.1",
-    "@nzyme/google-auth": "^0.17.1",
-    "@nzyme/ioc": "^0.17.1",
-    "@nzyme/secrets": "^0.17.1"
+    "@nzyme/assistant": "^0.23.0",
+    "@nzyme/cli-core": "^0.23.0",
+    "@nzyme/fetch-utils": "^0.23.0",
+    "@nzyme/gcal-cli": "^0.23.0",
+    "@nzyme/gmail-cli": "^0.23.0",
+    "@nzyme/google-auth": "^0.23.0",
+    "@nzyme/ioc": "^0.23.0",
+    "@nzyme/lastfm-cli": "^0.23.0",
+    "@nzyme/secrets": "^0.23.0",
+    "@nzyme/spotify-cli": "^0.23.0",
+    "@nzyme/ticketmaster-cli": "^0.23.0",
+    "@nzyme/todoist-cli": "^0.23.0",
+    "@nzyme/whatsapp-cli": "^0.23.0"
   }
 }

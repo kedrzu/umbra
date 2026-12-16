@@ -24,7 +24,7 @@ Foldery w vault:
 |-----------|------|
 | Read existing memory | `Read` |
 | Create/update AI memory | `Edit`, `Write` |
-| Search for related notes | `qmd` (MCP) |
+| Search for related notes | `qmd query` / `qmd search` (CLI, `vault` skill) |
 | List files in vault | `Bash(ls ./obsidian/...)` - NIE Glob! |
 
 **WAŻNE**: `./obsidian/` jest symlinkiem - Glob może nie działać!

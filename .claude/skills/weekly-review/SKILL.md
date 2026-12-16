@@ -25,15 +25,16 @@ Foldery w vault:
    - Count: meetings attended, hours in meetings
    - Note any cancelled/rescheduled events
 
-2. **Task Review** (`scripts/todoist.py` - nie ma MCP Todoista)
-   - Completed tasks: `python3 scripts/todoist.py completed --since today-7 --until today`
-   - Overdue tasks that weren't completed: `python3 scripts/todoist.py tasks --overdue` (czyta z lustra, bez API)
-   - Tasks created during the week: z diffów `todoist.py sync` zebranych w ciągu tygodnia
+2. **Task Review** (`todoist` skill)
+   - Completed tasks: `bun umbra todoist completed --since <7 dni temu>`
+   - Overdue tasks: `bun umbra todoist tasks --filter "overdue"`
+   - Co agent sam zrobił w tygodniu: `bun umbra ledger list --source agent --since <7 dni temu> --limit 500`
 
-3. **Email Review**
-   - Emails sent/received volume (approximate)
-   - Any threads still waiting for response
-   - Important conversations that happened
+3. **Co przyszło** (rejestr: poczta prywatna, WhatsApp, Todoist)
+   - Ile przyszło i do czego doprowadziło: `bun umbra ledger list --since <7 dni temu> --limit 2000` (skutki: task / comment / archived / nothing / triage)
+   - Wciąż nieprzerobione i niepowiedziane: `bun umbra ledger status`
+   - Zadania „Czekam na: …”, których termin minął
+   - Sprawy (`obsidian/Sprawy/`), które ruszyły albo stoją
 
 4. **Project Progress**
    - Check `Projekty/Projekty.md`

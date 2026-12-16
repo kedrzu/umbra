@@ -1,0 +1,41 @@
+# Konfiguracja Hermesa: jedyne źródło prawdy, nakładane na ~/.hermes/config.yaml przez
+# ./setup-hermes.sh. Ręczne zmiany w ~/.hermes/config.yaml tych kluczy zostaną nadpisane.
+#
+# Format: jeden klucz na linię, "klucz.z.kropkami: wartość" (wartość jak w `hermes config set`,
+# listy i obiekty jako JSON; <unset> usuwa klucz). {repo} to ścieżka tego repozytorium, {home} katalog domowy. Czego tu nie ma, zostaje
+# domyślne Hermesa. Repo jest publiczne, więc NIGDY nie wpisuj tu sekretów ani hasha hasła
+# (te żyją w ~/.hermes/.env i w configu Hermesa).
+
+# --- Model: subskrypcja Claude przez oficjalne `claude` (docs/design/assistant D1) ---
+model.provider: claude-subscription-directsdk-experimental
+model.default: opus
+
+# --- Narzędzia: tylko nasze CLI, bez wbudowanych integracji Hermesa ---
+# cli = TUI, Webapp i Desktop; cron = zaplanowane zadania.
+platform_toolsets.cli: ["terminal", "file", "skills", "todo", "clarify", "session_search", "delegation", "cronjob", "vision"]
+platform_toolsets.cron: ["terminal", "file", "skills", "todo", "clarify", "session_search", "delegation", "cronjob", "vision"]
+plugins.disabled: ["google", "qqbot", "weixin"]
+
+# --- Pamięć: vault Obsidiana (CLAUDE.md), nie MEMORY.md Hermesa ---
+memory.memory_enabled: false
+memory.user_profile_enabled: false
+
+# --- Skille i katalog roboczy ---
+# Skille współdzielone z Claude Code (tylko do odczytu dla Hermesa).
+skills.external_dirs: ["{repo}/.claude/skills"]
+# Skille, które Hermes tworzy sam, lądują w repo, więc przechodzą przez gita.
+skills.create_dir: "{repo}/hermes/skills"
+# Katalog roboczy = repo, więc Hermes wczytuje CLAUDE.md.
+terminal.cwd: "{repo}"
+
+# --- Serwery MCP (te same, co w .mcp.json dla Claude Code) ---
+# Kalendarz: tylko odczyt i tworzenie wydarzeń. Bez update/delete i bez zarządzania kontami (CLAUDE.md,
+# Safety pkt 3). Kontener umbra-calendar musi działać.
+mcp_servers.calendar: {"command": "/usr/local/bin/docker", "args": ["exec", "-i", "-e", "TRANSPORT=stdio", "umbra-calendar", "node", "build/index.js"], "tools": {"include": ["list-calendars", "list-events", "search-events", "get-event", "get-freebusy", "get-current-time", "list-colors", "create-event"]}}
+# Vault przeszukujemy CLI `qmd` (query/search/get), nie przez MCP: schematy narzędzi MCP siedzą w
+# każdym wywołaniu modelu i kosztują tokeny.
+mcp_servers.qmd: <unset>
+
+# --- Webapp (zdalny dostęp przez tailscale serve; adres ustawia setup) ---
+webapp.enabled: true
+webapp.port: 9120

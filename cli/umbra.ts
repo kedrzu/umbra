@@ -1,25 +1,30 @@
 #!/usr/bin/env bun
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-
+import { defineLedgerCommands } from '@nzyme/assistant/ledger/defineLedgerCommands.js';
+import { LedgerDatabasePath } from '@nzyme/assistant/ledger/LedgerDatabase.js';
 import { execute } from '@nzyme/cli-core/execute.js';
+import { defineCalendarCommands } from '@nzyme/gcal-cli/defineCalendarCommands.js';
 import { defineGmailCommands } from '@nzyme/gmail-cli/defineGmailCommands.js';
 import { createContainer } from '@nzyme/ioc/Container.js';
+import { defineLastfmCommands } from '@nzyme/lastfm-cli/defineLastfmCommands.js';
 import { defineSecretsCommands } from '@nzyme/secrets/commands/defineSecretsCommands.js';
 import { loadSecretsConfig } from '@nzyme/secrets/loadSecretsConfig.js';
+import { defineSpotifyCommands } from '@nzyme/spotify-cli/defineSpotifyCommands.js';
+import { defineTicketmasterCommands } from '@nzyme/ticketmaster-cli/defineTicketmasterCommands.js';
+import { defineTodoistCommands } from '@nzyme/todoist-cli/defineTodoistCommands.js';
+import { defineWhatsAppCommands } from '@nzyme/whatsapp-cli/defineWhatsAppCommands.js';
 
-import { GMAIL_TOKENS } from './secrets.js';
-import { UmbraGoogleClients } from './UmbraGoogleClients.js';
+import { LASTFM_API_KEY, SPOTIFY_CLIENT_ID, SPOTIFY_TOKEN, TICKETMASTER_API_KEY } from './secrets.js';
+import { UMBRA_CALENDAR_OPTIONS } from './UmbraCalendar.js';
+import { UMBRA_GMAIL_AUTH } from './UmbraGmail.js';
+import { UmbraKeychain } from './UmbraKeychain.js';
+import { UMBRA_LEDGER, UMBRA_LEDGER_SOURCES } from './UmbraLedger.js';
 import { UmbraSecrets } from './UmbraSecrets.js';
-
-const repoRoot = path.resolve(import.meta.dir, '..');
-
-/** The Obsidian vault behind the `obsidian` symlink, so drafts can attach files from it. */
-const vault = path.join(repoRoot, 'obsidian');
-const roots = fs.existsSync(vault) ? [fs.realpathSync(vault)] : [];
+import { UMBRA_TODOIST_COMMENT_FOOTER, UMBRA_TODOIST_OPTIONS } from './UmbraTodoist.js';
 
 const container = createContainer();
-await loadSecretsConfig(container, container.resolve(UmbraSecrets).stores);
+// The keychain's keys resolve through the container; a variable set in the shell (or .env) wins.
+await loadSecretsConfig(container, [container.resolve(UmbraKeychain)]);
+container.set(LedgerDatabasePath, container.resolve(UMBRA_LEDGER));
 
 await execute({
     name: 'umbra',
@@ -27,33 +32,24 @@ await execute({
     commands: [
         ...defineSecretsCommands({ provider: UmbraSecrets }),
         ...defineGmailCommands({
-            auth: {
-                provider: UmbraSecrets,
-                tokens: GMAIL_TOKENS,
-                client: UmbraGoogleClients,
-                accounts: ['kedrzu@gmail.com', 'kedrzu@sigma.clinic'],
-            },
-            labels: {
-                groups: {
-                    status: ['AI/Done', 'AI/Triage'],
-                    priority: ['P/0', 'P/1', 'P/2', 'P/3'],
-                },
-                // Every processed thread stays filterable by importance.
-                require: [{ when: 'AI/Done', group: 'priority' }],
-                // Nieaktualne = stale, kept for reference; Śmieci = junk, a marker only.
-                archiveMarkers: ['Nieaktualne', 'Śmieci'],
-                views: {
-                    unprocessed: '-label:AI/Done -label:AI/Triage',
-                    triage: 'label:AI/Triage',
-                    pending: '-label:AI/Done',
-                    done: 'label:AI/Done',
-                },
-            },
-            files: {
-                roots,
-                attachmentsDir: path.join(repoRoot, '.context', 'attachments'),
-            },
+            auth: UMBRA_GMAIL_AUTH,
+            // No status, priority or to-do labels (docs/design/assistant D5): the ledger keeps what was handled,
+            // Todoist what is to do, and a label only names a kind of mail.
+            // Filters only add and remove labels; the agent creates one once the person accepts its proposal.
+            filters: true,
             reply: { locale: 'pl', timeZone: 'Europe/Warsaw' },
         }),
+        // Events of the personal calendars; create, change and delete without asking, every write journaled (D18).
+        ...defineCalendarCommands(UMBRA_CALENDAR_OPTIONS),
+        ...defineSpotifyCommands({ provider: UmbraSecrets, token: SPOTIFY_TOKEN, clientId: SPOTIFY_CLIENT_ID }),
+        ...defineLastfmCommands({ apiKey: LASTFM_API_KEY }),
+        // Every locale, Polish first: the API's default `en-us` drops events published only in Polish.
+        ...defineTicketmasterCommands({ apiKey: TICKETMASTER_API_KEY, locale: 'pl-pl,en-us,*' }),
+        // Full autonomy over tasks (D4): the package has no command that deletes anything.
+        ...defineTodoistCommands({ ...UMBRA_TODOIST_OPTIONS, commentFooter: UMBRA_TODOIST_COMMENT_FOOTER }),
+        // Read-only: the desktop app's database; nothing here sends a message.
+        ...defineWhatsAppCommands(),
+        // What reached the person and what the assistant made of it (docs/design/assistant D3).
+        ...defineLedgerCommands({ sources: UMBRA_LEDGER_SOURCES }),
     ],
 });

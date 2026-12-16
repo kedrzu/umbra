@@ -8,9 +8,8 @@
 # Ten skrypt odpala launchd (RunAtLoad + StartCalendarInterval), czyli z semantyką
 # "wykona się po wybudzeniu / po starcie systemu", w dwóch trybach:
 #
-#   PREFLIGHT (kilka minut PRZED rutyną) - podnosi Docker z serwerami MCP i demona Paseo,
-#     żeby agent o 8:00 miał komplet narzędzi. Kalendarz łączy się przez
-#     `docker exec` (patrz .mcp.json), więc kontener musi stać wcześniej.
+#   PREFLIGHT (kilka minut PRZED rutyną) - podnosi demona Paseo, żeby agent o 8:00
+#     wystartował. Narzędzia (Gmail, kalendarz, Todoist) to CLI `bun umbra`, bez Dockera.
 #
 #   CATCH-UP (po godzinie rutyny) - jeśli dzisiejszy run nie poszedł, odpala go ręcznie.
 #
@@ -168,30 +167,7 @@ else
 fi
 
 # ==========================================
-# 3. Preflight: serwery MCP w Dockerze
-# ==========================================
-# calendar to kontener z docker-compose.yml. Klienci MCP odpalają go przez
-# `docker exec` (patrz .mcp.json), więc kontener musi stać ZANIM wystartuje agent -
-# inaczej rutyna leci bez kalendarza. Gmail to CLI (`bun umbra gmail`), bez kontenera.
-if ! docker info >/dev/null 2>&1; then
-    log "Docker nie odpowiada - uruchamiam Docker Desktop..."
-    open -ga Docker 2>/dev/null || log "OSTRZEŻENIE: nie udało się uruchomić Docker Desktop"
-    for _ in {1..45}; do
-        docker info >/dev/null 2>&1 && break
-        sleep 2
-    done
-fi
-
-if docker info >/dev/null 2>&1; then
-    docker compose -f "$PROJECT_ROOT/docker-compose.yml" up -d >/dev/null 2>&1 \
-        && log "Kontener MCP gotowy (calendar)." \
-        || log "OSTRZEŻENIE: docker compose up -d nie powiódł się."
-else
-    log "OSTRZEŻENIE: Docker nadal nie odpowiada - rutyna pojedzie bez Kalendarza."
-fi
-
-# ==========================================
-# 4. Preflight: demon Paseo
+# 3. Preflight: demon Paseo
 # ==========================================
 if ! paseo_cli daemon status >/dev/null 2>&1; then
     log "Demon Paseo nie odpowiada - startuję..."
@@ -213,7 +189,7 @@ if [ "$MODE" = "preflight" ]; then
 fi
 
 # ==========================================
-# 5. Nadrobienie runu
+# 4. Nadrobienie runu
 # ==========================================
 log "paseo schedule run-once $schedule_id"
 if paseo_cli schedule run-once "$schedule_id" >/dev/null 2>&1; then

@@ -36,9 +36,6 @@ check_tool() {
 
 MISSING_TOOLS=0
 
-check_tool "docker" || MISSING_TOOLS=1
-docker compose version &> /dev/null && echo -e "  ${GREEN}✓${NC} docker compose" || { echo -e "  ${RED}✗${NC} docker compose not found"; MISSING_TOOLS=1; }
-
 # Check for bun (needed for qmd and the umbra CLI)
 if ! check_tool "bun"; then
     echo -e "  ${YELLOW}!${NC} bun not found - needed for qmd and the umbra CLI"
@@ -65,7 +62,6 @@ if [ ! -f "$PROJECT_ROOT/.env" ]; then
     echo
     echo "  Required settings:"
     echo "    - OBSIDIAN_VAULT_PATH: Path to your Obsidian vault"
-    echo "    - CALENDAR_CREDENTIALS_PATH: Path to Calendar OAuth credentials"
     echo
     read -p "  Press Enter after editing .env to continue..."
 else
@@ -83,12 +79,6 @@ if [ -d "$OBSIDIAN_VAULT_PATH" ]; then
 else
     echo -e "  ${RED}✗${NC} Obsidian vault not found at: $OBSIDIAN_VAULT_PATH"
     exit 1
-fi
-
-if [ -f "$CALENDAR_CREDENTIALS_PATH" ]; then
-    echo -e "  ${GREEN}✓${NC} Calendar credentials found"
-else
-    echo -e "  ${YELLOW}!${NC} Calendar credentials not found (optional)"
 fi
 
 # ==========================================
@@ -165,11 +155,8 @@ echo -e "${YELLOW}Generating configuration files from templates...${NC}"
 # Get absolute path to qmd
 QMD_PATH=$(command -v qmd 2>/dev/null || echo "qmd")
 
-# Set default ports
-MCP_CALENDAR_PORT="${MCP_CALENDAR_PORT:-4003}"
-
 # Export all variables for envsubst
-export OBSIDIAN_VAULT_PATH MCP_CALENDAR_PORT QMD_PATH
+export OBSIDIAN_VAULT_PATH QMD_PATH
 
 # Generate .mcp.json from template
 envsubst < "$PROJECT_ROOT/.mcp.template.json" > "$PROJECT_ROOT/.mcp.json"
@@ -179,51 +166,7 @@ echo -e "  ${GREEN}✓${NC} Generated .mcp.json"
 # and the Claude Code sandbox already denies the agent writes to it.
 
 # ==========================================
-# Build Docker images
-# ==========================================
-echo
-echo -e "${YELLOW}Building Docker MCP servers...${NC}"
-cd "$PROJECT_ROOT"
-docker compose build
-
-echo -e "  ${GREEN}✓${NC} Docker images built"
-
-# ==========================================
-# Start/restart containers
-# ==========================================
-echo
-echo -e "${YELLOW}Starting MCP servers...${NC}"
-
-# Check if containers are already running
-if docker compose ps --status running 2>/dev/null | grep -q "umbra"; then
-    echo "  Restarting containers..."
-    docker compose up -d --force-recreate
-else
-    echo "  Starting containers..."
-    docker compose up -d
-fi
-
-# Wait for health checks
-echo "  Waiting for servers to be ready..."
-sleep 3
-
-# Check health
-check_server() {
-    local name=$1
-    local port=$2
-    if curl -s "http://localhost:$port/health" > /dev/null 2>&1; then
-        echo -e "  ${GREEN}✓${NC} $name (port $port)"
-        return 0
-    else
-        echo -e "  ${YELLOW}!${NC} $name (port $port) - may still be starting"
-        return 1
-    fi
-}
-
-check_server "calendar" "${MCP_CALENDAR_PORT:-4003}"
-
-# ==========================================
-# umbra CLI (Gmail)
+# umbra CLI (Gmail, Calendar, Todoist, ...)
 # ==========================================
 echo
 echo -e "${YELLOW}Installing the umbra CLI...${NC}"
@@ -242,33 +185,12 @@ if ! bun --cwd "$PROJECT_ROOT" umbra gmail accounts 2>/dev/null | grep -q '@'; t
     echo -e "  ${BLUE}bun umbra gmail auth --login-hint <email>${NC}"
 fi
 
-# Check if Calendar needs auth
-CALENDAR_NEEDS_AUTH=false
-CALENDAR_TOKEN_PATH="${CALENDAR_TOKENS_PATH:-$HOME/.config/google-calendar-mcp}/tokens.json"
-if [ -f "$CALENDAR_CREDENTIALS_PATH" ] && [ ! -f "$CALENDAR_TOKEN_PATH" ]; then
-    CALENDAR_NEEDS_AUTH=true
+# Calendar signs in the same way, with its own token (CALENDAR_TOKENS).
+if ! bun --cwd "$PROJECT_ROOT" umbra calendar accounts 2>/dev/null | grep -q '@'; then
+    echo -e "${YELLOW}Calendar:${NC} no account signed in. Sign in (the Google Calendar API must be enabled for the OAuth client):"
+    echo -e "  ${BLUE}bun umbra calendar auth --login-hint <email>${NC}"
 fi
 
-if [ "$CALENDAR_NEEDS_AUTH" = true ]; then
-    echo "Some services need OAuth authentication."
-    read -p "Set up OAuth now? (y/n): " setup_oauth_now
-
-    if [ "$setup_oauth_now" = "y" ] || [ "$setup_oauth_now" = "Y" ]; then
-        if [ "$CALENDAR_NEEDS_AUTH" = true ]; then
-            echo
-            echo -e "${YELLOW}Calendar OAuth:${NC}"
-            if command -v npx &> /dev/null; then
-                export GOOGLE_OAUTH_CREDENTIALS="$CALENDAR_CREDENTIALS_PATH"
-                npx @cocal/google-calendar-mcp auth
-            else
-                echo -e "  ${YELLOW}!${NC} npx not found - run manually:"
-                echo "    GOOGLE_OAUTH_CREDENTIALS=\"$CALENDAR_CREDENTIALS_PATH\" npx @cocal/google-calendar-mcp auth"
-            fi
-        fi
-    fi
-else
-    echo -e "${GREEN}✓${NC} All services authenticated"
-fi
 
 # ==========================================
 # Done
@@ -284,10 +206,5 @@ echo "  Run Claude Code from the directory:"
 echo -e "     ${BLUE}claude${NC}"
 echo
 echo "  Try a skill:"
-echo -e "     ${BLUE}/daily-dashboard${NC}"
-echo
-echo "To manage MCP servers:"
-echo -e "  View logs:    ${BLUE}docker compose logs -f${NC}"
-echo -e "  Stop:         ${BLUE}docker compose down${NC}"
-echo -e "  Restart:      ${BLUE}$PROJECT_ROOT/setup.sh${NC}"
+echo -e "     ${BLUE}/on-my-plate${NC}"
 echo

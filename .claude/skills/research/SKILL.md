@@ -12,7 +12,7 @@ Research a topic: $ARGUMENTS
 **WAŻNE**: Wszystkie pliki pamięci i notatek są w vault Obsidian (`./obsidian/`), NIE w lokalnym folderze projektu!
 
 Przeszukujesz vault Obsidian używając:
-- `qmd` MCP - semantic + keyword search
+- `qmd` CLI - semantic + keyword search (`vault` skill)
 - `Read`, `Glob` - bezpośredni dostęp do plików
 
 Foldery w vault:
@@ -29,12 +29,12 @@ Foldery w vault:
    - Any specific context or constraints?
 
 2. **Search the Vault**
-   - Use `qmd_query` for hybrid search (semantic + keyword)
+   - Use `qmd query "<pytanie>"` for hybrid search (semantic + keyword)
    - Try multiple query variations:
      - Direct topic search
      - Related terms
      - People/projects that might be connected
-   - Use `qmd_search` for exact keyword matches if needed
+   - Use `qmd search "<słowa>"` for exact keyword matches if needed
 
 3. **Retrieve Relevant Notes**
    - Use `read_note` to get full content of promising results
