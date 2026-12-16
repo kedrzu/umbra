@@ -222,6 +222,7 @@ CLI wywołanie nie wnosi schematów narzędzi do kontekstu, MCP tak, dlatego wł
 |----|-----|-------|
 | Rejestr: co do mnie dotarło i co z tym zrobiłeś | `bun umbra ledger sync / status / list / show / mark / told / note / link` | `catch-up`, `on-my-plate` |
 | Poczta prywatna | `bun umbra gmail …` | `gmail` |
+| Konta bankowe (ING, Revolut; tylko odczyt, Enable Banking) | `bun umbra bank accounts / sync / transactions / categorize / summary` | `bank` |
 | Zadania | `bun umbra todoist …` (bez komend kasujących) | `todoist` |
 | WhatsApp (tylko odczyt, z aplikacji na Macu) | `bun umbra whatsapp chats / messages / media` | `catch-up` |
 | Kalendarz (tworzenie, zmiany i kasowanie z dziennikiem) | `bun umbra calendar events / busy / create / update / delete` | `calendar` |
@@ -298,7 +299,7 @@ wysyła tam automatycznie.
 |-------|---------|
 | `catch-up` | Zaplanowany przebieg (Paseo, 8:00): rejestr → zadania, skrzynka, Sprawy, kalendarz, pamięć, propozycje |
 | `on-my-plate` | „Co mam na talerzu”: czego nie słyszałem, dziś, zadania, maile do decyzji, propozycje |
-| `gmail`, `todoist`, `calendar`, `vault` | Jak używać narzędzi |
+| `gmail`, `todoist`, `calendar`, `vault`, `bank` | Jak używać narzędzi |
 | `/weekly-review` | Przegląd i plan tygodnia |
 | `/research [topic]` | Research w vaulcie (**nie** internet) |
 | `/shopping-research` | Research zakupowy (plugin, tylko Claude Code) |

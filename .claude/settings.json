@@ -74,6 +74,7 @@
         "localhost",
         "127.0.0.1",
         "api.todoist.com",
+        "api.enablebanking.com",
         "*.anthropic.com",
         "*.google.com",
         "*.gstatic.com",

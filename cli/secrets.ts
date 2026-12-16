@@ -30,6 +30,10 @@ export const TODOIST_API_TOKEN = defineSecret('TODOIST_API_TOKEN', {
     description: 'Todoist API token, from Settings → Integrations → Developer (acts as you)',
 });
 
+export const ENABLE_BANKING_KEY = defineSecret('ENABLE_BANKING_KEY', {
+    description: 'Enable Banking application private key (the app id is in cli/bank/EnableBanking.ts), the whole PEM: `secrets set ENABLE_BANKING_KEY < <id>.pem`',
+});
+
 export const TICKETMASTER_API_KEY = defineSecret('TICKETMASTER_API_KEY', {
     description: 'Ticketmaster Discovery API key (developer.ticketmaster.com → My Apps → Consumer Key)',
 });

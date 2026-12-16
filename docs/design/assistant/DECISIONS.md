@@ -203,6 +203,33 @@ pozwalają odpowiedzieć krótko („co do 2…”). Push z Paseo wystarcza za p
 aktualizacji Paseo może przestać działać, a wtedy przebieg zgłasza to w sekcji problemów. Docelowo
 warto dodać `paseo workspace pin` do Paseo.
 
+## D17
+
+**Asystent widzi moje prywatne konta bankowe (ING, Revolut) przez Enable Banking w darmowym trybie dla
+osób prywatnych: PSD2, tylko odczyt, wyłącznie konta, które sam podłączę. `bun umbra bank sync` zapisuje
+salda i transakcje do `~/.umbra/bank.sqlite`. Przebieg synchronizuje raz dziennie, zamyka zadania „zapłać
+…” na podstawie przelewu i kategoryzuje wydatki. Przelewy między moimi kontami (ING → Revolut, spłata
+karty) mają kategorię `internal` i nie liczą się jako wydatki. Konta firmowe (Erste) zostają poza
+zakresem.** (2026-12-15, właściciel: „zróbmy to”)
+
+**Dlaczego.** Żeby sprawdzić, czy coś zapłaciłem albo czy coś wpłynęło, i żeby wydatki były
+skategoryzowane bez mojej ręcznej pracy. Enable Banking ma ING, Revoluta, Aliora i Erste w Polsce, a od
+2026 jest darmowy dla osób prywatnych przy własnych kontach. GoCardless (dawny Nordigen) nie przyjmuje
+nowych klientów od lipca 2025.
+
+**Jak to jest zbudowane.** Kod w `cli/bank/`: klient (JWT RS256 kluczem aplikacji), plik SQLite i
+komendy. Id aplikacji to stała w kodzie (nie jest sekretem), a klucz prywatny jest w pęku kluczy (`ENABLE_BANKING_KEY`).
+Zgodę w banku zatwierdzam ja (`bank connect` → bank → `bank session`), najwyżej na 180 dni. Przebieg
+zakłada zadanie o odnowieniu 14 dni przed końcem. Agent nie ma żadnej komendy, która inicjuje płatność.
+Podłączenie: `bank-setup.md`.
+
+**Ograniczenia.** Kantor Aliora to dziś osobny serwis, więc jest poza API. Alior przenosi go do Alior
+Online 7.02.2027 i wtedy spróbujemy. Karty kredytowej Revoluta nie ma w API (zgoda dała tylko konta PLN
+i EUR), więc czytamy ją z miesięcznego wyciągu PDF z maila (`bank import`, konto `revolut-credit`).
+Parser sprawdza każdą pozycję z saldem i sumy z podsumowaniem wyciągu. Zakupy kartą widać więc z
+opóźnieniem do miesiąca. Dane finansowe nigdy nie idą na Telegram ani do publikacji.
+
+
 ## D18
 
 **Kalendarz prowadzi asystent sam: tworzy, zmienia i kasuje wydarzenia bez pytania, gdy źródło to
