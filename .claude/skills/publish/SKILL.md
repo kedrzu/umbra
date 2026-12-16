@@ -34,7 +34,7 @@ Gdy nie masz pewności, a użytkownik jest przy klawiaturze, zapytaj jednym zdan
 
 **Nieodgadywalnego sluga nie wpisuj do plików repo `umbra` — ono jest publiczne na GitHubie.** Adres w `CLAUDE.md`, `docs/` czy w skillu to adres podany całemu światu, co zabija jedyną ochronę, jaką ma taki dokument. Slug żyje w `published/manifest.json` (gitignorowany) i w markerze przy źródle; w commitowanych plikach używaj wyłącznie adresów, które i tak mogą być czytelne dla każdego.
 
-**Czego nie publikujemy w ogóle**, nawet pod losowym adresem, dopóki użytkownik wyraźnie tego nie każe: dane pacjentów i cokolwiek z kontekstu `sigma.clinic`, dokumenty tożsamości, dane finansowe (numery kont, faktury z pełnymi danymi), dane osobowe osób trzecich z `Kontakty/`. Jeśli materiał to zawiera, powiedz to i zaproponuj wycięcie wrażliwej części albo tryb za Cloudflare Access.
+**Czego nie publikujemy w ogóle**, nawet pod losowym adresem, dopóki użytkownik wyraźnie tego nie każe: dane pacjentów i cokolwiek z kontekstu firmowego (`healed.care`, dawniej `sigma.clinic`), dokumenty tożsamości, dane finansowe (numery kont, faktury z pełnymi danymi), dane osobowe osób trzecich z `Kontakty/`. Jeśli materiał to zawiera, powiedz to i zaproponuj wycięcie wrażliwej części albo tryb za Cloudflare Access.
 
 ## Co dokładnie opublikować
 

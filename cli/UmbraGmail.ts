@@ -7,7 +7,7 @@ import { GMAIL_TOKENS } from './secrets.js';
 import { UmbraGoogleClients } from './UmbraGoogleClients.js';
 import { UmbraKeychain } from './UmbraKeychain.js';
 
-/** The personal account: the only one the assistant's ledger reads (sigma.clinic is OpenSpace's). */
+/** The personal account: the only one the assistant's ledger reads (healed.care is OpenSpace's). */
 export const PERSONAL_GMAIL = 'kedrzu@gmail.com';
 
 /** The Gmail sign-in, kept in the keychain: what `bun umbra gmail` and the ledger's Gmail source both use. */

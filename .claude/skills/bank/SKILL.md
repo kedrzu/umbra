@@ -1,44 +1,47 @@
 ---
 name: bank
 description: >-
-    Prywatne konta bankowe Michała (ING, Revolut) przez `bun umbra bank …`: saldo, transakcje, sprawdzanie,
-    czy coś zapłacił albo czy coś wpłynęło, kategorie wydatków i podsumowania miesiąca. Tylko odczyt, przez
-    Enable Banking (PSD2). Użyj, gdy pyta „czy zapłaciłem…”, „czy wpłynęło…”, „ile wydałem na…”, „ile mam
-    na koncie”, „podsumuj wydatki”, i gdy zadanie „zapłać …” może być już zrobione.
+    Prywatne pieniądze Michała przez `bun umbra bank …`: konta ING i Revolut (Enable Banking, tylko odczyt) i
+    karta kredytowa Revoluta (wyciągi z maila), jedna lista transakcji z kategoriami, reguły kategoryzacji i
+    pliki w vaulcie `Finanse/`. Użyj, gdy pyta „czy zapłaciłem…”, „czy wpłynęło…”, „ile wydałem na…”, „ile
+    mam na koncie”, „podsumuj wydatki”, „to nie jest X, tylko Y” o transakcji, i gdy zadanie „zapłać …” może
+    być już zrobione.
 ---
 
 # Bank
 
-CLI `bun umbra bank …` (`cli/bank/`, D17). Dane idą z banków przez Enable Banking (PSD2, tylko odczyt) do
-lokalnego pliku `~/.umbra/bank.sqlite`. **Niczego nie da się tu zapłacić ani przelać**, i tak ma zostać.
+CLI `bun umbra bank …` (`cli/bank/`, D17). Baza `~/.umbra/bank.sqlite` jest źródłem prawdy, a vault
+`Finanse/` to jej widok dla Michała. **Niczego nie da się tu zapłacić ani przelać**, i tak ma zostać.
 
 | Komenda | Do czego |
 |---|---|
+| `sync` | cały ingest: konta z API, nowe wyciągi karty z Gmaila, przesunięcia `internal`, reguły. Raz dziennie (PSD2: ok. 4 odczyty dziennie bez Michała) |
+| `export` | przepisuje `obsidian/Finanse/` z bazy (tylko pliki, które się zmieniły) |
 | `accounts` | konta: alias, saldo, do kiedy jest zgoda (dni), ostatnia synchronizacja, błąd |
-| `sync [--account <alias>] [--from <data>]` | nowe transakcje i salda; raz dziennie (PSD2: ok. 4 odczyty dziennie bez Michała) |
-| `transactions [--search <tekst>] [--from] [--to] [--account] [--category] [--uncategorized] [--min] [--max] [--limit]` | z lokalnego pliku, najnowsze pierwsze; kwota ujemna = wydatek |
-| `categorize <kategoria> <id…> [--note "…"]` | kategoria (i notatka); `-` czyści; synchronizacja jej nie rusza |
-| `summary --from <data> --to <data> [--with-internal]` | wydane i otrzymane per kategoria i waluta |
-| `import <pdf…>` | wyciąg z karty kredytowej Revoluta (niżej); ponowny import niczego nie zmienia |
+| `transactions [--search] [--from] [--to] [--account] [--category] [--uncategorized] [--min] [--max] [--limit]` | najnowsze pierwsze; kwota ujemna to wydatek; kategoria z tym, kto ją nadał (`rule:<id>`, `manual`, `internal`) |
+| `categories` | lista kategorii (slug → nazwa po polsku) |
+| `rules`, `rule add <kategoria> "<regex>" [--note]`, `rule remove <id>` | reguły kategoryzacji |
+| `categorize <kategoria> <id…> [--note "…"]` | ręcznie, dla pojedynczych przypadków; `-` oddaje transakcję regułom |
+| `summary --from <data> --to <data>` | wydane i otrzymane per kategoria i waluta |
+| `import <pdf…>` | wyciąg karty z pliku (np. starszy, pobrany z aplikacji) |
 | `reparse` | przelicza zapisane transakcje po zmianie parsera, bez odpytywania banku |
 | `banks [nazwa]`, `connect "<bank>"`, `session "<adres>"` | podłączanie i odnawianie zgody (niżej) |
 
-Do analiz, których komendy nie dają, możesz czytać plik wprost: `sqlite3 -readonly ~/.umbra/bank.sqlite`
-(tabele `accounts`, `transactions`, kolumna `raw` to pełny JSON z banku).
+Do analiz, których komendy nie dają, czytasz bazę wprost: `sqlite3 -readonly ~/.umbra/bank.sqlite`
+(tabele `accounts`, `transactions`, `rules`; kolumna `raw` to pełny JSON z banku).
 
 ## Konta
 
-- **ING** to główne konto: z niego idą przelewy i rachunki.
-- **Revolut**: Michał przelewa tam pieniądze z ING i płaci głównie **kartą kredytową Revoluta**. Przelewy
-  ING → Revolut i spłaty karty to przesunięcia między jego kontami, a nie wydatki: kategoria
-  `internal` (sync nadaje ją sam, gdy IBAN drugiej strony jest jego). Wydatkiem jest zakup kartą.
-- **Karta kredytowa Revoluta** (`revolut-credit`) nie jest dostępna przez API. Revolut wysyła 1. dnia
-  miesiąca mail „…wyciąg z karty kredytowej” z PDF-em `<data>_statement.pdf`. Szukasz go przez
-  `bun umbra gmail search --account kedrzu@gmail.com 'from:revolut.com "wyciąg z karty kredytowej" has:attachment'`,
-  zapisujesz (`gmail attachment save … 1`) i wczytujesz `bank import <ścieżka>`. Import sprawdza każdą pozycję
-  z saldem i sumy z podsumowaniem wyciągu, więc błąd importu znaczy, że Revolut zmienił układ: zgłoś
-  to i nie poprawiaj danych ręcznie. Zakupy kartą widać z opóźnieniem do miesiąca. Spłaty karty to
-  `internal` po obu stronach (w Revolucie PLN jako „To PLN”/„Credit card repayment”).
+- **ING** to główne konto: z niego idą przelewy i rachunki, a kartą ING Michał doładowuje Revoluta.
+- **Revolut**: konto PLN i EUR. Michał płaci głównie **kartą kredytową Revoluta**.
+- **Karta kredytowa Revoluta** (`revolut-credit`) nie jest dostępna przez API. `sync` sam znajduje w
+  Gmailu wyciągi z 1. dnia miesiąca (PDF), wczytuje te, których jeszcze nie było, i od 3. dnia zgłasza brak
+  wyciągu za poprzedni miesiąc. Import sprawdza każdą pozycję z saldem i sumy z podsumowaniem wyciągu, więc
+  błąd znaczy, że Revolut zmienił układ: zgłoś to i nie poprawiaj danych ręcznie. Zakupy kartą widać z
+  opóźnieniem do miesiąca, a sprzed lipca 2026 tylko wtedy, gdy Michał dośle starsze wyciągi (`import`).
+- **Przesunięcia między kontami** (`internal`) `sync` oznacza sam: przelewy na własny IBAN, doładowania
+  Revoluta kartą ING („Revolut\*\*…”), a w Revolucie doładowania, wymiany walut i przelewy bez
+  kontrahenta („To PLN”, „Credit card repayment”). Nie są wydatkiem i nie trafiają do vaulta.
 - **Kantor Alior** (konto walutowe, prywatne): na razie poza API. Od 7.02.2027 Alior przenosi kantor do
   Alior Online, wtedy spróbuj `connect "Alior Bank"`.
 - **Erste** jest firmowe: poza zakresem (D10, a darmowy tryb Enable Banking wyklucza konta firmowe).
@@ -53,32 +56,41 @@ Pending (`PDNG`) znaczy „wyszło, jeszcze niezaksięgowane”. Brak wyniku spr
 Zadanie „zapłać …” w Todoist zamykasz, gdy znajdziesz przelew, z komentarzem: data, kwota, odbiorca,
 tytuł (D4). Transakcja nie ma linku, więc źródło to „ING, <data>, <kwota>, <tytuł>”.
 
-## Kategorie
+## Kategorie i reguły
 
-Angielskie slugi, w raportach po polsku:
+Kategorie są w kodzie (`cli/bank/categories.ts`, `bank categories`), dobrane do danych Michała. On ich nie
+prowadzi: dobierasz je sam, a nową dodajesz, gdy grupa transakcji nie pasuje do żadnej. Kilka ustaleń:
 
-| slug | po polsku |
-|---|---|
-| `groceries` | spożywcze |
-| `restaurants` | restauracje i kawiarnie |
-| `transport` | transport, paliwo, parkingi |
-| `housing` | mieszkanie (czynsz, media, internet) |
-| `health` | zdrowie |
-| `shopping` | zakupy (ubrania, elektronika, dom) |
-| `subscriptions` | subskrypcje |
-| `travel` | podróże |
-| `leisure` | rozrywka, sport, hobby |
-| `gifts` | prezenty |
-| `taxes` | podatki i ZUS |
-| `fees` | opłaty bankowe |
-| `income` | wpływy (wynagrodzenie, faktury) |
-| `internal` | przesunięcia między własnymi kontami |
-| `other` | inne |
+- `twelve-steps`: warsztaty 12 Kroków (wpłaty uczestników, najem sali SP82). Rozlicza je ThinkDeep, więc
+  ta kategoria przydaje się też do ewidencji w wFirmie.
+- `business` (ThinkDeep) i `investments` (XTB, udziały) to przesunięcia kapitału. Są w liście, ale vault
+  nie liczy ich do wydatków.
+- `friends`: przelewy na telefon do znajomych i od nich (paliwo, wyjazdy, zwroty), `family`: żona, rodzice,
+  teściowie.
+- `cash`: bankomat, a w ING także „Cashback” (wypłata gotówki przy kasie). Premia za płatności to `income`.
 
-Kategoryzujesz po kontrahencie, opisie i MCC (`raw`). Gdy nie wiesz, co to za płatność, zostaw bez
-kategorii i zapytaj w rozmowie, a nie w przebiegu. Reguły typu „Żabka → groceries”, które Michał
-potwierdzi albo poprawi, zapisuj w `obsidian/Asystent/Memory/Finanse.md`, żeby kolejne przebiegi
-kategoryzowały tak samo. Nową kategorię dodajesz tylko po jego słowie, i wtedy także do tej tabeli.
+**Jak kategoryzujesz.** Kontrahent, który wraca, dostaje regułę (`rule add`): regex bez rozróżniania
+wielkości liter na „<kontrahent> | <opis>”. Gdy pasuje kilka reguł, wygrywa ta, która dopasowała dłuższy
+fragment, więc wąska reguła („kowalski.\*szkoleni.\*”) bije szeroką („psychoterapia”). Zmiana albo usunięcie
+reguły od razu przelicza to, co ona ustawiła. Pojedynczy przypadek (przelew do osoby, sklep raz w życiu)
+kategoryzujesz ręcznie, z notatką, gdy opis nic nie mówi. Ręcznej kategorii ani `internal` reguły nie ruszają.
+Po nowej regule sprawdź, co złapała (`transactions --category`), bo szerokie wzorce łapią za dużo.
+
+Gdy nie wiesz, czym jest płatność, zostaw ją bez kategorii i zapytaj w rozmowie, nie w przebiegu. Odpowiedź
+Michała zamieniasz w regułę z `--note`. Otwarte pytania i ustalenia o konkretnych osobach i firmach trzymasz
+w `obsidian/Asystent/Memory/Finanse.md`, a nie tutaj: repo jest publiczne.
+
+## Vault: `Finanse/`
+
+`bank export` pisze w roocie vaulta (przestrzeń Michała):
+
+- `Finanse/Finanse.md`: miesiące (wydane, wpływy, inwestycje i firma osobno, na co poszło najwięcej) i
+  kategorie z ostatnich 12 miesięcy.
+- `Finanse/Wydatki/<RRRR-MM>.md`: miesiąc, czyli suma per kategoria i wszystkie transakcje.
+- `Finanse/Wydatki.csv`: jedna lista wszystkiego (bez `internal`), do dalszej obróbki.
+
+Pliki są generowane, więc ich nie edytujesz ręcznie. Poprawka idzie do bazy (reguła albo `categorize`),
+a potem robisz `export`.
 
 ## Zgoda i podłączanie
 
@@ -92,10 +104,10 @@ Podłączenie albo odnowienie robi Michał, w rozmowie:
    wkleja Ci cały adres.
 3. `bun umbra bank session "<adres>"`, potem `bun umbra bank sync`.
 
-Brak klucza (`Secret ENABLE_BANKING_… is not set`) albo pusta lista kont w `session` zgłaszasz Michałowi
+Brak klucza (`Secret ENABLE_BANKING_KEY is not set`) albo pusta lista kont w `session` zgłaszasz Michałowi
 z instrukcją z `docs/design/assistant/bank-setup.md`. Kluczy nie czytasz i nie ustawiasz sam.
 
 ## Prywatność
 
-Saldo, transakcje i numery kont to dane finansowe: **nigdy** na Telegram, do `/publish` ani do
-zewnętrznych usług. Podsumowania do vaulta tylko na prośbę Michała.
+Saldo, transakcje i numery kont to dane finansowe: **nigdy** na Telegram, do `/publish`, do zewnętrznych
+usług ani do gita (repo jest publiczne: w testach tylko zmyślone dane). Do vaulta tylko przez `export`.

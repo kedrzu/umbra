@@ -45,15 +45,14 @@ After that the JSON file is no longer read and can be deleted.
 
 ### 2. Sign in each account
 
-Signing in opens a browser, so you run it, never the agent. Once per account:
+Signing in opens a browser, so you run it, never the agent:
 
 ```bash
 bun umbra gmail auth --login-hint kedrzu@gmail.com
-bun umbra gmail auth --login-hint kedrzu@sigma.clinic
 bun umbra gmail accounts
 ```
 
-Only the two accounts listed in `cli/umbra.ts` are usable; any other is shown as `not allowed`.
+Only the personal account listed in `cli/UmbraGmail.ts` is usable (work mail is out of scope, D10); any other is shown as `not allowed`.
 `invalid_grant` on a later command means the token expired or was revoked: run `auth` again.
 
 ### 3. Smoke test
@@ -61,7 +60,7 @@ Only the two accounts listed in `cli/umbra.ts` are usable; any other is shown as
 ```bash
 bun umbra gmail --help
 bun umbra gmail search "in:inbox" --view unprocessed --limit 5 --account kedrzu@gmail.com
-bun umbra gmail labels list --account kedrzu@sigma.clinic
+bun umbra gmail labels list --account kedrzu@gmail.com
 ```
 
 ## Calendar
@@ -73,7 +72,7 @@ account yourself:
 
 ```bash
 bun umbra calendar auth --login-hint kedrzu@gmail.com
-bun umbra calendar auth --login-hint kedrzu@sigma.clinic
+bun umbra calendar auth --login-hint kedrzu@healed.care
 bun umbra calendar accounts
 ```
 

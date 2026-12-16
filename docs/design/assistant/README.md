@@ -68,4 +68,4 @@ stanem: `.env` i hash hasła, sesje (`state.db`), logi, kod Hermesa i pluginów.
 
 ## Poza zakresem
 
-Poczta służbowa (sigma.clinic). Zajmuje się nią asystent w openspace. [D8](DECISIONS.md#d8)
+Poczta służbowa (healed.care). Zajmuje się nią asystent w openspace. [D8](DECISIONS.md#d8)

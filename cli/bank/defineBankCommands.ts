@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
 
 import { Option, UsageError } from '@nzyme/cli-core';
 import type { CommandClass } from '@nzyme/cli-core/Command.js';
@@ -6,11 +7,20 @@ import { Command } from '@nzyme/cli-core/Command.js';
 import { formatTsvLine } from '@nzyme/cli-core/utils/formatTsvLine.js';
 import { defineEnvVariable } from '@nzyme/ioc/defineEnvVariable.js';
 
+import { PERSONAL_GMAIL, UmbraGmail } from '../UmbraGmail.js';
+
 import type { AccountRow } from './BankStore.js';
 import { STATEMENT_SESSION_PREFIX, UmbraBankStore } from './BankStore.js';
+import { CATEGORIES, categoryLabel, isCategory } from './categories.js';
 import type { Aspsp, AuthorizeSessionResponse } from './EnableBanking.js';
 import { EnableBanking } from './EnableBanking.js';
-import { parseRevolutCreditStatement, toTransactions } from './revolutCreditStatement.js';
+import { exportFinance } from './exportFinance.js';
+import {
+    importRevolutStatementsFromGmail,
+    importStatementFile,
+    missingStatement,
+    REVOLUT_CREDIT_ALIAS,
+} from './importRevolutStatements.js';
 import { consentDaysLeft, syncBank } from './syncBank.js';
 
 /**
@@ -24,7 +34,19 @@ export const UMBRA_BANK_REDIRECT_URL = defineEnvVariable('UMBRA_BANK_REDIRECT_UR
 /** Consent asked for when the bank states no maximum; most give 180 days. */
 const DEFAULT_CONSENT_DAYS = 90;
 const MAX_CONSENT_DAYS = 180;
-const CATEGORY = /^[a-z][a-z0-9-]*$/;
+
+/** The vault folder the person reads their money in (`bank export`): `<repo>/obsidian/Finanse`. */
+export const UMBRA_FINANCE_DIR = defineEnvVariable('UMBRA_FINANCE_DIR', {
+    default: () => join(import.meta.dir, '..', '..', 'obsidian', 'Finanse'),
+});
+
+const CATEGORY_LIST = Object.keys(CATEGORIES).join(', ');
+
+function checkCategory(value: string) {
+    if (!isCategory(value)) {
+        throw new UsageError(`Unknown category "${value}". Categories: ${CATEGORY_LIST}`);
+    }
+}
 
 abstract class BankCommand extends Command {
     get store() {
@@ -219,27 +241,62 @@ class BankSyncCommand extends BankCommand {
     static override paths = [['bank', 'sync']];
     static override usage = Command.Usage({
         category: 'Bank',
-        description: 'Bring new balances and transactions of every connected account into the bank file',
+        description: 'Bring in everything new: accounts through the API, credit card statements from Gmail',
         details: `
-            From some days before the newest booked transaction (late bookings), or the first time as far
-            back as the bank gives. Pending transactions are replaced on every sync. Transfers to and from the
-            person's own IBANs are marked \`internal\`. One line per account; a consent ending within 14 days
-            is reported with the command that renews it. Exit code 1 when an account failed.
-            PSD2 allows about 4 reads a day per account without the person present: sync once a day.
+            The whole ingest, run once a day. Accounts: from some days before the newest booked transaction
+            (late bookings), or the first time as far back as the bank gives; pending ones are replaced on every
+            sync. Then every Revolut credit card statement in the personal mailbox not imported yet (\`bank import\`),
+            and a warning from the 3rd of a month when last month's is missing. Then own transfers are marked
+            \`internal\` and the rules categorize what is new. One line per account and statement; a consent ending
+            within 14 days is reported with the command that renews it. Exit code 1 when something failed.
+            PSD2 allows about 4 reads a day per account without the person present.
         `,
     });
 
     from = Option.String('--from', { description: 'Read from this date (YYYY-MM-DD) instead' });
-    account = Option.String('--account', { description: 'Only this account alias' });
+    account = Option.String('--account', { description: 'Only this account alias (no statements)' });
+    gmail = Option.Boolean('--gmail', true, { description: 'Import credit card statements from Gmail (--no-gmail skips)' });
 
     override async run() {
-        // Before the client: without a connected account there is nothing to read, and no key is needed yet.
-        if (this.store.listAccounts().length === 0) {
+        const now = new Date();
+        const lines: { alias: string; text: string; error: boolean }[] = [];
+        const apiAccounts = this.store.listAccounts().filter(row => !row.session_id.startsWith(STATEMENT_SESSION_PREFIX));
+        if (apiAccounts.length === 0) {
             this.context.stdout.write('No connected account: start with `bank connect "<bank>"`.\n');
-            return 0;
+        } else {
+            const only = this.account ? this.requireAccount(this.account).id : undefined;
+            lines.push(...(await syncBank(this.client, this.store, now, { from: this.from, only })));
         }
-        const only = this.account ? this.requireAccount(this.account).id : undefined;
-        const lines = await syncBank(this.client, this.store, new Date(), { from: this.from, only });
+
+        if (this.gmail && !this.account) {
+            try {
+                const client = await this.container.resolve(UmbraGmail).authorize(PERSONAL_GMAIL);
+                lines.push(
+                    ...(await importRevolutStatementsFromGmail(client, this.store, now)).map(result => ({
+                        alias: result.source,
+                        text: result.text,
+                        error: result.error,
+                    })),
+                );
+            } catch (error) {
+                lines.push({
+                    alias: 'gmail',
+                    text: `statements not checked: ${error instanceof Error ? error.message : String(error)}`,
+                    error: true,
+                });
+            }
+            const card = this.store.listAccounts().find(row => row.alias === REVOLUT_CREDIT_ALIAS);
+            const missing = card && missingStatement(this.store.latestStatementEnd(card.id), now);
+            if (missing) {
+                lines.push({ alias: REVOLUT_CREDIT_ALIAS, text: missing, error: true });
+            }
+        }
+
+        this.store.markInternalTransfers();
+        const categorized = this.store.applyRules();
+        if (categorized > 0) {
+            lines.push({ alias: '*', text: `${categorized} transactions categorized by the rules`, error: false });
+        }
         for (const line of lines) {
             this.write([line.alias, line.error ? `ERROR ${line.text}` : line.text]);
         }
@@ -255,7 +312,8 @@ class BankTransactionsCommand extends BankCommand {
         details: `
             Reads the local file only (\`bank sync\` first for fresh data). One line per transaction: id, date,
             status (BOOK booked, PDNG pending), signed amount with currency (minus is money out), account
-            alias, counterparty, description, category (\`-\` none), note.
+            alias, counterparty, description, category (\`-\` none) with who set it (\`rule:<id>\`, \`manual\`,
+            \`internal\`), note.
         `,
         examples: [
             ['Did I pay the electricity bill?', 'bank transactions --search tauron --from 2026-11-01'],
@@ -294,7 +352,7 @@ class BankTransactionsCommand extends BankCommand {
                 row.alias,
                 row.counterparty ?? '',
                 row.description ?? '',
-                row.category ?? '-',
+                row.category ? `${row.category} (${row.category_source ?? '?'})` : '-',
                 row.note ?? '',
             ]);
         }
@@ -305,12 +363,13 @@ class BankCategorizeCommand extends BankCommand {
     static override paths = [['bank', 'categorize']];
     static override usage = Command.Usage({
         category: 'Bank',
-        description: 'Set the category (and optionally a note) of transactions',
+        description: 'Set the category (and optionally a note) of transactions by hand',
         details: `
-            The category is a lowercase slug (\`groceries\`, \`internal\`…); \`-\` clears it. A sync keeps it.
-            Nothing is changed when an id does not exist.
+            For a one-off the rules cannot know (a transfer to a person, a merchant seen once); a counterparty that
+            comes back gets a rule instead (\`bank rule add\`). A category set here wins over the rules; \`-\`
+            clears it and hands the transaction back to them. Nothing is changed when an id does not exist.
         `,
-        examples: [['Two grocery payments', 'bank categorize groceries 412 415 --note "Biedronka"']],
+        examples: [['Two transfers', 'bank categorize friends 412 415 --note "wyjazd w Tatry"']],
     });
 
     note = Option.String('--note', { description: 'A note kept with each transaction' });
@@ -318,8 +377,8 @@ class BankCategorizeCommand extends BankCommand {
     ids = Option.Rest({ required: 1 });
 
     override run() {
-        if (this.category !== '-' && !CATEGORY.test(this.category)) {
-            throw new UsageError('A category is a lowercase slug: letters, digits and dashes.');
+        if (this.category !== '-') {
+            checkCategory(this.category);
         }
         const ids = this.ids.map(id => Number(id));
         if (ids.some(id => !Number.isSafeInteger(id) || id <= 0)) {
@@ -329,7 +388,91 @@ class BankCategorizeCommand extends BankCommand {
         if (missing.length > 0) {
             throw new UsageError(`No transaction with id: ${missing.join(', ')}. Nothing was changed.`);
         }
+        if (this.category === '-') {
+            this.store.applyRules();
+        }
         this.context.stdout.write(`${ids.length} transactions: ${this.category}\n`);
+    }
+}
+
+class BankCategoriesCommand extends BankCommand {
+    static override paths = [['bank', 'categories']];
+    static override usage = Command.Usage({
+        category: 'Bank',
+        description: 'The categories: slug and the label the person reads',
+    });
+
+    override run() {
+        for (const [slug, label] of Object.entries(CATEGORIES)) {
+            this.write([slug, label]);
+        }
+    }
+}
+
+class BankRulesCommand extends BankCommand {
+    static override paths = [['bank', 'rules']];
+    static override usage = Command.Usage({
+        category: 'Bank',
+        description: 'The categorization rules, with how many transactions each one categorizes',
+        details: 'One line per rule: id, category, pattern, transactions it categorizes now, note.',
+    });
+
+    override run() {
+        for (const rule of this.store.listRules()) {
+            this.write([rule.id, rule.category, rule.pattern, rule.matches, rule.note ?? '']);
+        }
+    }
+}
+
+class BankRuleAddCommand extends BankCommand {
+    static override paths = [['bank', 'rule', 'add']];
+    static override usage = Command.Usage({
+        category: 'Bank',
+        description: 'Add a rule: transactions whose counterparty or description match go to a category',
+        details: `
+            The pattern is a case-insensitive regular expression tried on "<counterparty> | <description>"; of the
+            rules that match, the one matching the longest text wins, so a narrower rule ("witold.*telefon") beats
+            a broader one ("witold"). Applied at once to everything not categorized by hand or marked
+            internal, and on every sync. Prints the rule id and how many transactions it categorizes.
+        `,
+        examples: [
+            ['Every Lidl', 'bank rule add groceries "\\blidl\\b"'],
+            ['Spotify paid to a family member', 'bank rule add subscriptions "Słodyczka.*Spotify" --note "rodzinny plan"'],
+        ],
+    });
+
+    note = Option.String('--note', { description: 'Why, for whoever reads the rules later' });
+    category = Option.String({ required: true });
+    pattern = Option.String({ required: true });
+
+    override run() {
+        checkCategory(this.category);
+        try {
+            new RegExp(this.pattern, 'iu');
+        } catch (error) {
+            throw new UsageError(`Not a regular expression: ${error instanceof Error ? error.message : String(error)}`);
+        }
+        const id = this.store.addRule(this.pattern, this.category, this.note, new Date());
+        this.store.applyRules();
+        const matches = this.store.listRules().find(rule => rule.id === id)?.matches ?? 0;
+        this.context.stdout.write(`rule ${id}: ${this.category} ← /${this.pattern}/i, ${matches} transactions\n`);
+    }
+}
+
+class BankRuleRemoveCommand extends BankCommand {
+    static override paths = [['bank', 'rule', 'remove']];
+    static override usage = Command.Usage({
+        category: 'Bank',
+        description: 'Remove a rule; what it categorized goes back to the other rules',
+    });
+
+    id = Option.String({ required: true });
+
+    override run() {
+        if (!this.store.removeRule(Number(this.id))) {
+            throw new UsageError(`No rule ${this.id}`);
+        }
+        this.context.stdout.write(`rule ${this.id} removed\n`);
     }
 }
 
@@ -339,7 +482,7 @@ class BankSummaryCommand extends BankCommand {
         category: 'Bank',
         description: 'Booked money out and in per category and currency over a period',
         details:
-            'One line per category and currency: category (`?` none yet), currency, spent, received, count. ' +
+            'One line per category and currency: category, label, currency, spent, received, count. ' +
             'Transfers between own accounts (`internal`) are left out unless --with-internal.',
         examples: [['November', 'bank summary --from 2026-11-01 --to 2026-11-30']],
     });
@@ -350,28 +493,32 @@ class BankSummaryCommand extends BankCommand {
 
     override run() {
         for (const row of this.store.summary(this.from, this.to, this.withInternal)) {
-            this.write([row.category, row.currency, row.spent.toFixed(2), row.received.toFixed(2), row.count]);
+            const category = row.category === '?' ? null : row.category;
+            this.write([
+                row.category,
+                categoryLabel(category),
+                row.currency,
+                row.spent.toFixed(2),
+                row.received.toFixed(2),
+                row.count,
+            ]);
         }
     }
 }
-
-/** The Revolut credit card's account in the bank file, fed by its monthly statements. */
-const REVOLUT_CREDIT_ALIAS = 'revolut-credit';
 
 class BankImportCommand extends BankCommand {
     static override paths = [['bank', 'import']];
     static override usage = Command.Usage({
         category: 'Bank',
-        description: "Import Revolut credit card statements (PDF) into the bank file",
+        description: 'Import Revolut credit card statements (PDF files) into the bank file',
         details: `
-            Revolut does not share the credit card through open banking; its statement, mailed on the 1st
-            (\`from:revolut.com "wyciąg z karty kredytowej"\`, attachment \`<date>_statement.pdf\`), lists every
-            purchase, refund and repayment. Each file is read with \`pdftotext\` and checked: every row must move the
-            running balance and the rows must add up to the statement's totals, else nothing from it is stored.
-            Importing a statement again changes nothing. The account is \`${REVOLUT_CREDIT_ALIAS}\`; repayments are
-            marked internal. One line per file: period, rows, purchases, repayments.
+            \`bank sync\` imports the statements from Gmail by itself; this is for a PDF from elsewhere (an older
+            statement downloaded from the app). Each file is read with \`pdftotext\` and checked: every row must
+            move the running balance and the rows must add up to the statement's totals, else nothing from it is
+            stored. Importing a statement again changes nothing. The account is \`${REVOLUT_CREDIT_ALIAS}\`.
+            One line per file: period, rows, purchases, repayments.
         `,
-        examples: [['November', 'bank import ~/.cache/gmail-cli/attachments/<message-id>/2026-11-30_statement.pdf']],
+        examples: [['A downloaded statement', 'bank import ~/Downloads/2026-05-31_statement.pdf']],
     });
 
     files = Option.Rest({ required: 1 });
@@ -381,34 +528,10 @@ class BankImportCommand extends BankCommand {
         let failed = false;
         for (const file of this.files) {
             try {
-                const pdf = Bun.spawnSync(['pdftotext', '-layout', file, '-']);
-                if (pdf.exitCode !== 0) {
-                    throw new Error(`pdftotext failed: ${pdf.stderr.toString().trim()}`);
-                }
-                const statement = parseRevolutCreditStatement(pdf.stdout.toString());
-                const accountId = this.store.ensureStatementAccount(
-                    REVOLUT_CREDIT_ALIAS,
-                    'Revolut',
-                    'Karta kredytowa Revolut',
-                    'PLN',
-                    now,
-                );
-                const stored = this.store.storeTransactions(accountId, toTransactions(statement), now);
-                const last = statement.transactions.at(-1);
-                const account = this.store.listAccounts().find(row => row.id === accountId);
-                if (last && (!account?.balance_at || account.balance_at <= statement.to)) {
-                    this.store.setBalance(accountId, [
-                        {
-                            balance_type: 'CLBD',
-                            balance_amount: { amount: last.balance.toFixed(2), currency: 'PLN' },
-                            reference_date: statement.to,
-                        },
-                    ]);
-                }
-                this.store.setSynced(accountId, now, null);
+                const statement = importStatementFile(this.store, file, now);
                 this.write([
                     `${statement.from}..${statement.to}`,
-                    `${statement.transactions.length} rows (${stored.added} new)`,
+                    `${statement.transactions.length} rows (${statement.added} new)`,
                     `purchases ${statement.totals.cardPayments.toFixed(2)} PLN`,
                     `repayments ${statement.totals.credits.toFixed(2)} PLN`,
                 ]);
@@ -418,7 +541,31 @@ class BankImportCommand extends BankCommand {
             }
         }
         this.store.markInternalTransfers();
+        this.store.applyRules();
         return failed ? 1 : 0;
+    }
+}
+
+class BankExportCommand extends BankCommand {
+    static override paths = [['bank', 'export']];
+    static override usage = Command.Usage({
+        category: 'Bank',
+        description: "Write the person's transactions into the vault (Finanse/)",
+        details: `
+            Every booked transaction but own transfers: \`Wydatki.csv\` (one list), \`Wydatki/<YYYY-MM>.md\` (a
+            month: totals per category, then its transactions) and \`Finanse.md\` (months and categories at a
+            glance). Generated from the bank file: a file changes only when its content does. Prints what changed.
+        `,
+    });
+
+    dir = Option.String('--dir', { description: 'The folder, instead of the vault\'s Finanse/' });
+
+    override run() {
+        const dir = this.dir ?? this.container.resolve(UMBRA_FINANCE_DIR);
+        const written = exportFinance(this.store.listForExport(), dir, new Date());
+        this.context.stdout.write(
+            written.length === 0 ? `${dir}: nothing changed\n` : `${dir}: ${written.join(', ')}\n`,
+        );
     }
 }
 
@@ -427,13 +574,18 @@ class BankReparseCommand extends BankCommand {
     static override usage = Command.Usage({
         category: 'Bank',
         description: 'Re-read the stored transactions after the parsing changed, without asking the banks again',
-        details: 'Recomputes counterparty, account, description and amounts from the raw JSON; categories and notes stay.',
+        details:
+            'Recomputes counterparty, account, description and amounts from the raw JSON, then marks own ' +
+            'transfers and applies the rules; categories set by hand and notes stay.',
     });
 
     override run() {
         const count = this.store.reparse();
         const internal = this.store.markInternalTransfers();
-        this.context.stdout.write(`${count} transactions re-read, ${internal} newly marked internal\n`);
+        const categorized = this.store.applyRules();
+        this.context.stdout.write(
+            `${count} transactions re-read, ${internal} newly marked internal, ${categorized} changed by the rules\n`,
+        );
     }
 }
 
@@ -449,8 +601,9 @@ function parseNumber(value: string | undefined, name: string): number | undefine
 }
 
 /**
- * `bank …`: the person's bank accounts through Enable Banking (PSD2, read-only): connect a bank, sync into the local
- * bank file, then query and categorize. Nothing here can move money.
+ * `bank …`: the person's bank accounts through Enable Banking (PSD2, read-only) and the Revolut credit card from its
+ * statements: connect a bank, sync everything into the local bank file, categorize by rules, export to the vault.
+ * Nothing here can move money.
  */
 export function defineBankCommands(): CommandClass[] {
     return [
@@ -461,8 +614,13 @@ export function defineBankCommands(): CommandClass[] {
         BankSyncCommand,
         BankTransactionsCommand,
         BankCategorizeCommand,
+        BankCategoriesCommand,
+        BankRulesCommand,
+        BankRuleAddCommand,
+        BankRuleRemoveCommand,
         BankSummaryCommand,
         BankImportCommand,
+        BankExportCommand,
         BankReparseCommand,
     ];
 }

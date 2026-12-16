@@ -89,6 +89,21 @@ CREATE TABLE IF NOT EXISTS transactions (
     UNIQUE (account_id, key)
 );
 CREATE INDEX IF NOT EXISTS transactions_date ON transactions (date);
+CREATE TABLE IF NOT EXISTS rules (
+    id INTEGER PRIMARY KEY,
+    pattern TEXT NOT NULL,
+    category TEXT NOT NULL,
+    note TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS imported_statements (
+    message_id TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL,
+    period_from TEXT NOT NULL,
+    period_to TEXT NOT NULL,
+    rows INTEGER NOT NULL,
+    imported_at TEXT NOT NULL
+);
 `;
 
 export interface AccountRow {
@@ -123,6 +138,7 @@ export interface TransactionRow {
     description: string | null;
     mcc: string | null;
     category: string | null;
+    category_source: string | null;
     note: string | null;
 }
 
@@ -152,6 +168,13 @@ export function openBankStore(path: string) {
     db.run('PRAGMA busy_timeout = 10000');
     db.run('PRAGMA foreign_keys = ON');
     db.exec(SCHEMA);
+    // Who set a transaction's category: `internal` (own transfer), `rule:<id>`, or `manual` (the assistant, by hand).
+    const columns = db.query<{ name: string }, []>('PRAGMA table_info(transactions)').all();
+    if (!columns.some(column => column.name === 'category_source')) {
+        db.run('ALTER TABLE transactions ADD COLUMN category_source TEXT');
+        db.run("UPDATE transactions SET category_source = 'manual' WHERE category IS NOT NULL");
+        db.run(`UPDATE transactions SET category_source = 'internal' WHERE category = '${INTERNAL_CATEGORY}'`);
+    }
 
     return {
         db,
@@ -366,8 +389,8 @@ export function openBankStore(path: string) {
             const byName = INTERNAL_COUNTERPARTIES.map(() => 'counterparty LIKE ?').join(' OR ');
             return db
                 .query(
-                    `UPDATE transactions SET category = '${INTERNAL_CATEGORY}'
-                     WHERE category IS NULL AND (
+                    `UPDATE transactions SET category = '${INTERNAL_CATEGORY}', category_source = 'internal'
+                     WHERE (category IS NULL OR category_source LIKE 'rule:%') AND (
                         (counterparty_iban IS NOT NULL
                             AND counterparty_iban IN (SELECT iban FROM accounts WHERE iban IS NOT NULL))
                         ${byName ? `OR ${byName}` : ''}
@@ -443,7 +466,7 @@ export function openBankStore(path: string) {
             return db
                 .query<TransactionRow, (string | number)[]>(
                     `SELECT t.id, t.account_id, a.alias, t.status, t.date, t.amount, t.currency, t.counterparty,
-                        t.counterparty_iban, t.description, t.mcc, t.category, t.note
+                        t.counterparty_iban, t.description, t.mcc, t.category, t.category_source, t.note
                      FROM transactions t JOIN accounts a ON a.id = t.account_id
                      ${where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''}
                      ORDER BY t.date DESC, t.id DESC LIMIT ?`,
@@ -459,14 +482,134 @@ export function openBankStore(path: string) {
             }
             db.transaction(() => {
                 for (const id of ids) {
+                    // A cleared category goes back to the rules.
+                    const source = category === null ? null : 'manual';
                     if (note === undefined) {
-                        db.query('UPDATE transactions SET category = ? WHERE id = ?').run(category, id);
+                        db.query('UPDATE transactions SET category = ?, category_source = ? WHERE id = ?').run(
+                            category,
+                            source,
+                            id,
+                        );
                     } else {
-                        db.query('UPDATE transactions SET category = ?, note = ? WHERE id = ?').run(category, note, id);
+                        db.query('UPDATE transactions SET category = ?, category_source = ?, note = ? WHERE id = ?').run(
+                            category,
+                            source,
+                            note,
+                            id,
+                        );
                     }
                 }
             })();
             return [];
+        },
+
+        addRule(pattern: string, category: string, note: string | undefined, now: Date): number {
+            new RegExp(pattern, 'iu');
+            return Number(
+                db
+                    .query('INSERT INTO rules (pattern, category, note, created_at) VALUES (?, ?, ?, ?)')
+                    .run(pattern, category, note ?? null, now.toISOString()).lastInsertRowid,
+            );
+        },
+
+        listRules() {
+            return db
+                .query<RuleRow, []>(
+                    `SELECT r.id, r.pattern, r.category, r.note,
+                        (SELECT count(*) FROM transactions t WHERE t.category_source = 'rule:' || r.id) AS matches
+                     FROM rules r ORDER BY r.id`,
+                )
+                .all();
+        },
+
+        /** Removes the rule and hands what it categorized back to the other rules. */
+        removeRule(id: number): boolean {
+            const removed = db.query('DELETE FROM rules WHERE id = ?').run(id).changes > 0;
+            if (removed) {
+                db.query('UPDATE transactions SET category = NULL, category_source = NULL WHERE category_source = ?').run(
+                    `rule:${id}`,
+                );
+                this.applyRules();
+            }
+            return removed;
+        },
+
+        /**
+         * Categorizes by the rules what nothing else did: each rule is a case-insensitive regular expression tried on
+         * "<counterparty> | <description>"; of the rules that match, the one matching the longest text wins (the more
+         * specific: "witold.*telefon" over "witold"), the older on a tie. What a rule set is set again, so a changed
+         * rule takes effect; a category set by hand or an own transfer is never touched.
+         */
+        applyRules(): number {
+            const rules = db
+                .query<{ id: number; pattern: string; category: string }, []>('SELECT id, pattern, category FROM rules')
+                .all()
+                .map(rule => ({ ...rule, regex: new RegExp(rule.pattern, 'iu') }))
+                .sort((a, b) => a.id - b.id);
+            const rows = db
+                .query<{ id: number; text: string; category: string | null; category_source: string | null }, []>(
+                    `SELECT id, coalesce(counterparty, '') || ' | ' || coalesce(description, '') AS text, category,
+                        category_source
+                     FROM transactions WHERE category IS NULL OR category_source LIKE 'rule:%'`,
+                )
+                .all();
+            const update = db.query('UPDATE transactions SET category = ?, category_source = ? WHERE id = ?');
+            let changed = 0;
+            db.transaction(() => {
+                for (const row of rows) {
+                    let rule: (typeof rules)[number] | undefined;
+                    let longest = -1;
+                    for (const candidate of rules) {
+                        const length = candidate.regex.exec(row.text)?.[0].length ?? -1;
+                        if (length > longest) {
+                            rule = candidate;
+                            longest = length;
+                        }
+                    }
+                    const source = rule ? `rule:${rule.id}` : null;
+                    const category = rule?.category ?? null;
+                    if (category !== row.category || source !== row.category_source) {
+                        update.run(category, source, row.id);
+                        changed++;
+                    }
+                }
+            })();
+            return changed;
+        },
+
+        /** Whether the statement in this message was imported already. */
+        isStatementImported(messageId: string): boolean {
+            return db.query('SELECT 1 FROM imported_statements WHERE message_id = ?').get(messageId) != null;
+        },
+
+        recordStatement(messageId: string, accountId: string, from: string, to: string, rows: number, now: Date) {
+            db.query(
+                `INSERT OR REPLACE INTO imported_statements (message_id, account_id, period_from, period_to, rows, imported_at)
+                 VALUES (?, ?, ?, ?, ?, ?)`,
+            ).run(messageId, accountId, from, to, rows, now.toISOString());
+        },
+
+        /** The last day covered by an imported statement of the account, from the booked rows it gave. */
+        latestStatementEnd(accountId: string): string | undefined {
+            const row = db
+                .query<{ last: string | null }, [string]>(
+                    "SELECT max(substr(key, 15, 10)) AS last FROM transactions WHERE account_id = ? AND key LIKE 'ref:statement:%'",
+                )
+                .get(accountId);
+            return row?.last ?? undefined;
+        },
+
+        /** Every booked transaction but own transfers, oldest first, for the files in the vault. */
+        listForExport() {
+            return db
+                .query<ExportRow, []>(
+                    `SELECT t.id, t.date, a.alias, a.aspsp_name, t.amount, t.currency, t.counterparty, t.description,
+                        t.category, t.note
+                     FROM transactions t JOIN accounts a ON a.id = t.account_id
+                     WHERE t.status = 'BOOK' AND coalesce(t.category, '') <> '${INTERNAL_CATEGORY}'
+                     ORDER BY t.date, t.id`,
+                )
+                .all();
         },
 
         /** Booked totals per category and currency in the range, transfers between own accounts left out. */
@@ -491,6 +634,27 @@ export function openBankStore(path: string) {
 }
 
 export type BankStore = ReturnType<typeof openBankStore>;
+
+export interface RuleRow {
+    id: number;
+    pattern: string;
+    category: string;
+    note: string | null;
+    matches: number;
+}
+
+export interface ExportRow {
+    id: number;
+    date: string;
+    alias: string;
+    aspsp_name: string;
+    amount: number;
+    currency: string;
+    counterparty: string | null;
+    description: string | null;
+    category: string | null;
+    note: string | null;
+}
 
 /** The bank file at {@link UMBRA_BANK}, opened on first use. */
 export const UmbraBankStore = defineService({

@@ -11,14 +11,14 @@ description: >-
 
 CLI `bun umbra calendar …` z roota repo, a `--help` przy każdej komendzie pokazuje opcje. Każda komenda
 poza `auth` i `accounts` bierze `--account <email>`. Konta: **kedrzu@gmail.com** (prywatne, z nim
-kalendarz wspólny z żoną i Przypomnienia) i **kedrzu@sigma.clinic** (tylko po to, żeby wiedzieć, kiedy
+kalendarz wspólny z żoną i Przypomnienia) i **kedrzu@healed.care** (służbowe, tylko po to, żeby wiedzieć, kiedy
 Michał jest zajęty, D10). Strefa czasowa to strefa Maca (Europe/Warsaw), a `--tz` ją zmienia.
 
 | Operacja | Komenda |
 |---|---|
 | wydarzenia (domyślnie od dziś na 7 dni) | `events --account kedrzu@gmail.com --calendar <id> [--from 2026-12-15] [--to 2026-12-16]` |
 | szukanie po tekście (tytuł, opis, miejsce, goście) | `events --calendar <id> --query "<tekst>" --from … --to …` |
-| zajętość bez treści (np. konto work) | `busy <id…> --account kedrzu@sigma.clinic --from … --to …` |
+| zajętość bez treści (np. konto work) | `busy <id…> --account kedrzu@healed.care --from … --to …` |
 | wydarzenie z godziną | `create --title "…" --start 2026-12-20T10:00 --duration 1h --calendar <Przypomnienia> --location "…" --description "…"` |
 | wydarzenie całodniowe | `create --title "…" --start 2026-12-20 [--end 2026-12-21] --calendar <Przypomnienia>` (`--end` to ostatni dzień, wliczony) |
 | zmiana | `update <id> --calendar <id> [--title] [--start --end/--duration] [--location] [--description]` |
@@ -41,7 +41,7 @@ nie śledzisz.
 | `kedrzu@gmail.com` | Prywatny (główny) | `primary` |
 | `kedrzu@gmail.com` | M&M (wspólny z żoną) | `fe92cbc25d69f63272463661de3b1cfde649659ccff7574a479de9bdf7b9be86@group.calendar.google.com` |
 | `kedrzu@gmail.com` | Przypomnienia (tu tworzysz wydarzenia) | `ee7429e7ee36212354ab72908721fad6b78f7920acf49ce7d837edcc712f9ead@group.calendar.google.com` |
-| `kedrzu@sigma.clinic` | główny | `primary` (czytasz przez `busy`) |
+| `kedrzu@healed.care` | główny | `primary` (czytasz przez `busy`) |
 
 Kalendarz `work` czytasz tylko po to, żeby wiedzieć, kiedy Michał jest zajęty. Firmowe sprawy z niego
 nie są Twoje (D10), więc wystarczy `busy`, bez tytułów.

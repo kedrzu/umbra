@@ -211,18 +211,20 @@ Michał usłyszy o nich w rozmowie.
 
 ## Bank
 
-Raz na przebieg `bun umbra bank sync` (`bank` skill, D17). Jeśli jeszcze nie ma połączonego konta albo
-brakuje klucza, pomiń sekcję bez zgłaszania, dopóki Michał nie podłączy banków.
+Raz na przebieg `bun umbra bank sync`, a na końcu sekcji `bun umbra bank export` (`bank` skill, D17, D19).
+Sync to cały ingest: konta z API, nowe wyciągi karty kredytowej Revoluta z Gmaila, przesunięcia między
+kontami i reguły kategoryzacji. Linie `ERROR` trafiają do `⚠️ Problemy`.
 
-- **Wyciąg z karty kredytowej Revoluta** z nowego maila wczytujesz `bank import` (`bank` skill). Termin
-  spłaty z wyciągu to wydarzenie w Przypomnieniach. Mail wychodzi ze skrzynki z labelką `Finanse`.
+- **Mail z wyciągiem karty Revoluta** sync wczytuje sam. Ty dopisujesz termin spłaty z wyciągu jako
+  wydarzenie w Przypomnieniach, a mail wychodzi ze skrzynki z labelką `Finanse` (skutek `archived`).
 - **Zadania „zapłać / opłać / przelej …”** zestaw z transakcjami (`transactions --search`, kwota, data).
   Znaleziony przelew zamyka zadanie z komentarzem: data, kwota, odbiorca, tytuł (D4).
 - **„Czekam na” wpłatę** (faktura wystawiona firmie, zwrot) zamykasz, gdy pieniądze wpłynęły.
-- **Kategoryzujesz** nowe zaksięgowane transakcje (`transactions --uncategorized`) według tabeli w
-  skillu i reguł z `Asystent/Memory/Finanse.md`. Czego nie wiesz, zostawiasz bez kategorii.
+- **Kategoryzujesz** to, czego reguły nie złapały (`transactions --uncategorized`). Kontrahent, który
+  wraca, dostaje regułę, a pojedynczy przypadek ręczną kategorię (`bank` skill). Czego nie wiesz,
+  zostawiasz bez kategorii: zapytasz w `on-my-plate`.
 - **Zgoda kończy się za ≤ 14 dni**: zadanie „Odnów dostęp do <bank> dla asystenta” z terminem przed jej
-  końcem, jeśli go nie ma. Błąd synchronizacji albo wygasła zgoda trafia do `⚠️ Problemy`.
+  końcem, jeśli go nie ma.
 - Kwot ani sald nie wypisujesz w pierwszej linii raportu (push). W raporcie tylko to, co wynika z
   zadań: „zamknąłem »Zapłać za prąd«, przelew 12.12”.
 

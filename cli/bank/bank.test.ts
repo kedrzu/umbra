@@ -1,5 +1,5 @@
 import { createVerify, generateKeyPairSync } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -9,6 +9,8 @@ import { accountAlias, openBankStore } from './BankStore.js';
 import type { BankStore } from './BankStore.js';
 import type { EnableBankingClient, Transaction } from './EnableBanking.js';
 import { createEnableBankingClient, EnableBankingError, signEnableBankingToken } from './EnableBanking.js';
+import { exportFinance } from './exportFinance.js';
+import { missingStatement } from './importRevolutStatements.js';
 import { syncBank } from './syncBank.js';
 
 const NOW = new Date('2026-12-15T08:00:00Z');
@@ -269,4 +271,77 @@ test('Revolut: top-ups, exchanges and transfers without a counterparty are inter
     const categories = store.listTransactions({}).map(row => [row.counterparty, row.description, row.category]);
     expect(categories.filter(row => row[2] === 'internal')).toHaveLength(3);
     expect(categories.filter(row => row[2] === null).map(row => row[0])).toEqual(['Sixt', 'Christina B']);
+});
+
+test('rules: the longest matching pattern wins, a hand-set category and own transfers stay, removal hands back', async () => {
+    connect();
+    await syncBank(
+        fakeClient({
+            'u-ing': [
+                tx({ creditor: { name: 'LIDL POWSTANCOW' } }),
+                tx({ entry_reference: 'r2', creditor: { name: 'Allegro Poznan' }, remittance_information: ['Lidl gift card'] }),
+                tx({ entry_reference: 'r3', creditor: { name: 'Lidl' }, creditor_account: { iban: REVOLUT_IBAN } }),
+                tx({ entry_reference: 'r4', creditor: { name: 'Lidl' } }),
+            ],
+        }),
+        store,
+        NOW,
+    );
+    const byName = () =>
+        store
+            .listTransactions({})
+            .reverse()
+            .map(row => [row.counterparty, row.category, row.category_source?.replace(/\d+/, 'N') ?? null]);
+    const r4 = store.listTransactions({}).find(row => row.description === 'Zakup kartą' && row.counterparty === 'Lidl' && !row.category);
+    store.categorize([r4?.id ?? 0], 'gifts', undefined);
+
+    const lidl = store.addRule('lidl', 'groceries', undefined, NOW);
+    store.addRule('allegro', 'shopping', undefined, NOW);
+    store.applyRules();
+    expect(byName()).toEqual([
+        ['LIDL POWSTANCOW', 'groceries', 'rule:N'],
+        ['Allegro Poznan', 'shopping', 'rule:N'],
+        ['Lidl', 'internal', 'internal'],
+        ['Lidl', 'gifts', 'manual'],
+    ]);
+
+    store.removeRule(lidl);
+    expect(byName()[0]).toEqual(['LIDL POWSTANCOW', null, null]);
+});
+
+test('export writes the list, a note per month and the overview, own transfers left out', async () => {
+    connect();
+    await syncBank(
+        fakeClient({
+            'u-ing': [
+                tx({ creditor: { name: 'Lidl, "Wola"' } }),
+                tx({ entry_reference: 'r2', booking_date: '2026-11-03', creditor_account: { iban: REVOLUT_IBAN } }),
+                tx({ entry_reference: 'r3', booking_date: '2026-11-05', credit_debit_indicator: 'CRDT', debtor: { name: 'Firma' } }),
+            ],
+        }),
+        store,
+        NOW,
+    );
+    store.addRule('lidl', 'groceries', undefined, NOW);
+    store.applyRules();
+    const out = join(dir, 'Finanse');
+
+    expect(exportFinance(store.listForExport(), out, NOW).sort()).toEqual([
+        'Finanse.md',
+        'Wydatki.csv',
+        'Wydatki/2026-11.md',
+        'Wydatki/2026-12.md',
+    ]);
+    const csv = readFileSync(join(out, 'Wydatki.csv'), 'utf8').trim().split('\n');
+    expect(csv).toHaveLength(3);
+    expect(csv[2]).toContain('-10.00,PLN,Spożywcze,groceries,"Lidl, ""Wola"""');
+    expect(readFileSync(join(out, 'Wydatki/2026-12.md'), 'utf8')).toContain('| Spożywcze | 10,00 zł |  | 1 |');
+    expect(exportFinance(store.listForExport(), out, NOW)).toEqual([]);
+});
+
+test('a missing credit card statement is reported from the 3rd of the month', () => {
+    expect(missingStatement('2026-11-30', new Date('2026-12-16T08:00:00Z'))).toBeUndefined();
+    expect(missingStatement('2026-11-30', new Date('2027-01-02T08:00:00Z'))).toBeUndefined();
+    expect(missingStatement('2026-11-30', new Date('2027-01-03T08:00:00Z'))).toContain('2026-12-31');
+    expect(missingStatement(undefined, new Date('2027-01-05T08:00:00Z'))).toContain('newest: none');
 });

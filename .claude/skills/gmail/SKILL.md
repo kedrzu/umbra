@@ -10,8 +10,8 @@ description: >-
 # Gmail
 
 CLI `bun umbra gmail …` z roota repo, a `--help` przy każdej komendzie pokazuje opcje. Każda komenda
-poza `accounts` bierze `--account <email>`. Asystent prywatny działa na **kedrzu@gmail.com**. Konto
-kedrzu@sigma.clinic jest zalogowane, ale firmowe sprawy są poza zakresem (D10).
+poza `accounts` bierze `--account <email>`. Asystent prywatny działa na **kedrzu@gmail.com**. Poczta
+służbowa (kedrzu@healed.care) jest poza zakresem (D10).
 
 | Operacja | Komenda |
 |---|---|

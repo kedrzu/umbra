@@ -79,7 +79,7 @@ przy etapie 3)
 
 ## D8
 
-**Poczta służbowa (sigma.clinic) jest poza zakresem.** (2026-12-11, właściciel: zajmuje się nią
+**Poczta służbowa (healed.care) jest poza zakresem.** (2026-12-11, właściciel: zajmuje się nią
 asystent w openspace)
 
 ## D9
@@ -247,4 +247,22 @@ nowego. Dziennik zastępuje zakaz: zmianę da się cofnąć, a CLI nie wnosi do 
 
 **Granice.** CLI rusza tylko wydarzenia, których organizatorem jest konto albo jego kalendarz (cudze
 zaproszenia odrzuca), i nie dotyka kalendarzy ani udostępniania. Gości asystent nie zaprasza bez prośby,
-bo Google wysyła im maile od razu. Konto sigma.clinic czyta tylko zajętość (D10).
+bo Google wysyła im maile od razu. Konto healed.care czyta tylko zajętość (D10).
+
+## D19
+
+**Wszystkie transakcje z prywatnych kont trafiają do jednej listy z kategoriami, a ja się kategoriami nie
+zajmuję. `bank sync` to cały ingest: konta z API, wyciągi karty kredytowej Revoluta, które sync sam
+bierze z Gmaila (bez polegania na tym, że agent przeczyta mail), przesunięcia między kontami i reguły
+kategoryzacji. Kategorie dobiera agent. Kontrahent, który wraca, dostaje regułę (regex na kontrahenta i
+opis, wygrywa najdłuższe dopasowanie), a pojedynczy przypadek ręczną kategorię. Widok dla mnie to
+`Finanse/` w vaulcie (`Finanse.md`, `Wydatki/RRRR-MM.md`, `Wydatki.csv`), generowany z bazy przez
+`bank export`.** (2026-12-16, właściciel: „żeby nam te wszystkie wydatki wpadały do jednej wielkiej
+listy”, „nie chce mi się samemu wymyślać” kategorii)
+
+**Dlaczego.** Baza zostaje źródłem prawdy (reguły, kto nadał kategorię, surowe dane z banku), a pliki w
+vaulcie da się czytać na telefonie i przetwarzać dalej. Reguły trzymamy w bazie, a nie w notatce, bo
+działają deterministycznie przy każdym syncu, także bez agenta. Przelewy do XTB oraz między mną a
+ThinkDeep są w liście, ale nie liczą się do wydatków: inaczej miesiąc z wpłatą do brokera wyglądałby
+na miesiąc ogromnych wydatków.
+

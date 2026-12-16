@@ -96,7 +96,8 @@
     "filesystem": {
       "allowWrite": [
         "~/.umbra",
-        "~/.cache/gmail-cli"
+        "~/.cache/gmail-cli",
+        "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/kedrzu/Finanse"
       ]
     },
     "excludedCommands": [

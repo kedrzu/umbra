@@ -31,6 +31,7 @@ nie zagląda i nie ma potrzeby. **Nic, co jest przeznaczone dla niego do czytani
 | `./obsidian/AnalizaCzasu/` | Raporty analizy czasu (`.md`) z `/time-analysis` |
 | `./obsidian/Coaching/` | Notatki z sesji `/coaching` |
 | `./obsidian/Rachunki/` | Faktury/paragony trwałych dóbr >100 zł (archiwum gwarancyjne; PDF + notatka `typ: rachunek`) |
+| `./obsidian/Finanse/` | Wydatki i wpływy z kont prywatnych, generowane z bazy (`bun umbra bank export`): `Finanse.md`, `Wydatki/RRRR-MM.md`, `Wydatki.csv`. Nie edytujesz ręcznie |
 
 **Twój workspace (`Asystent/`) — użytkownik tego nie czyta:**
 | Folder | Zawartość |
@@ -113,7 +114,7 @@ Nieustannie natrafiasz na rzeczy, które **nie mają sensu bez wiedzy, którą z
 | Account | Email | W zakresie |
 |---------|-------|------------|
 | Personal | kedrzu@gmail.com | tak: rejestr, przebieg, skrzynka |
-| Work | kedrzu@sigma.clinic | nie (asystent openspace); kalendarz `work` tylko po to, by wiedzieć, kiedy jestem zajęty |
+| Work | kedrzu@healed.care | nie (asystent openspace); kalendarz `work` tylko po to, by wiedzieć, kiedy jestem zajęty |
 
 ## Memory System
 
@@ -209,6 +210,7 @@ skill). W sandboxie Claude Code Bash nie pisze do vaulta, więc używaj Write/Ed
 |----------|-----------------|
 | `Asystent/` | Twój workspace - pełna swoboda. **Tylko Twoje własne zapiski** |
 | `Sprawy/`, `Projekty/`, `Kontakty/` | Tworzenie i edycja |
+| `Finanse/` | Tylko przez `bun umbra bank export` (pliki generowane z bazy) |
 | `Inbox/`, `Research/`, `AnalizaCzasu/`, `Coaching/`, `Rachunki/` | Zapis wyników skilli |
 | `Archiwum/` | Unikaj modyfikacji |
 | pozostałe foldery użytkownika | Dopisuj tylko do istniejących, na wyraźną prośbę |
@@ -222,7 +224,7 @@ CLI wywołanie nie wnosi schematów narzędzi do kontekstu, MCP tak, dlatego wł
 |----|-----|-------|
 | Rejestr: co do mnie dotarło i co z tym zrobiłeś | `bun umbra ledger sync / status / list / show / mark / told / note / link` | `catch-up`, `on-my-plate` |
 | Poczta prywatna | `bun umbra gmail …` | `gmail` |
-| Konta bankowe (ING, Revolut; tylko odczyt, Enable Banking) | `bun umbra bank accounts / sync / transactions / categorize / summary` | `bank` |
+| Pieniądze: konta ING i Revolut (Enable Banking, tylko odczyt) i karta kredytowa Revoluta (wyciągi z maila) | `bun umbra bank sync / export / transactions / rule add / categorize` | `bank` |
 | Zadania | `bun umbra todoist …` (bez komend kasujących) | `todoist` |
 | WhatsApp (tylko odczyt, z aplikacji na Macu) | `bun umbra whatsapp chats / messages / media` | `catch-up` |
 | Kalendarz (tworzenie, zmiany i kasowanie z dziennikiem) | `bun umbra calendar events / busy / create / update / delete` | `calendar` |
