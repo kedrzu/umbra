@@ -35,7 +35,7 @@ Nigdy nie licz sum/procentów ręcznie. Zawsze przepuść log przez skrypt i rap
 | Czytanie wpisów dnia | `Read` |
 | Zapis logu modelu (JSON) i raportów (MD) | `Write` |
 | Agregacja + walidacja (arytmetyka) | `Bash(python3 .claude/skills/time-analysis/scripts/time_aggregate.py ...)` |
-| (opcjonalnie) kontekst osób/projektów | `qmd` (MCP) |
+| (opcjonalnie) kontekst osób/projektów | `qmd query` / `qmd search` (CLI, `vault` skill) |
 
 ## Zasada dwuetapowa (DLACZEGO)
 

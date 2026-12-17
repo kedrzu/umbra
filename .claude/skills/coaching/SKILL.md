@@ -43,7 +43,7 @@ W trakcie sesji rozróżniaj dwa rodzaje pytań:
 | Lista dni Dziennika / poprzednich sesji / analiz | `Bash(ls ./obsidian/Dziennik/)`, `Bash(ls ./obsidian/Coaching/)`, `Bash(ls ./obsidian/AnalizaCzasu/)` — NIE Glob |
 | Czytanie wpisów, analiz, poprzedniej sesji, pamięci | `Read` |
 | Trendy / czy temat wraca w Dzienniku | `Bash(grep -ri "hasło" ./obsidian/Dziennik/)` — **Dziennik bywa poza indeksem qmd**, grep jest pewniejszy |
-| Szukanie w reszcie vault (pamięć, kontakty, analizy) | `qmd` (MCP) |
+| Szukanie w reszcie vault (pamięć, kontakty, analizy) | `qmd query` / `qmd search` (CLI, `vault` skill) |
 | Zapis notatki z sesji, append do pamięci | `Write` / `Edit` |
 | Dzisiejsza data / timestamp | `Bash(date "+%Y-%m-%d")`, `Bash(date "+%H%M")` |
 

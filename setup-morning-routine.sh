@@ -6,10 +6,10 @@ set -e
 # do stanu opisanego w scripts/morning-routine.env.
 #
 # Zakłada dwie warstwy:
-#   1) harmonogram Paseo (cron) - odpala świeżego agenta z /do-your-job,
+#   1) harmonogram Paseo (cron) - odpala świeżego agenta z /catch-up,
 #      radzi sobie ze snem Maca (zaległy run leci po wybudzeniu)
 #   2) LaunchAgent -> scripts/morning-routine-guard.sh - nadrabia to,
-#      czego Paseo nie ogarnia (reboot, restart demona, wyłączony Docker)
+#      czego Paseo nie ogarnia (reboot, restart demona)
 #
 # Użycie:
 #   ./setup-morning-routine.sh            # instalacja / aktualizacja
@@ -29,6 +29,9 @@ NC='\033[0m' # No Color
 
 # shellcheck source=scripts/morning-routine.env
 source "$PROJECT_ROOT/scripts/morning-routine.env"
+
+ARCHIVE_ON_FINISH="${ARCHIVE_ON_FINISH:-1}"
+if [ "$ARCHIVE_ON_FINISH" = "1" ]; then ARCHIVE_FLAG="--archive-on-finish"; else ARCHIVE_FLAG="--no-archive-on-finish"; fi
 
 GUARD_SCRIPT="$PROJECT_ROOT/scripts/morning-routine-guard.sh"
 PLIST_PATH="$HOME/Library/LaunchAgents/$LAUNCHD_LABEL.plist"
@@ -111,6 +114,7 @@ schedule_matches() {
     SCHED_ID="$1" \
     WANT_CRON="$CRON" WANT_TZ="$TIMEZONE" WANT_PROMPT="$PROMPT" \
     WANT_PROVIDER="$PROVIDER" WANT_MODE="$MODE" WANT_CWD="$PROJECT_ROOT" WANT_NAME="$SCHEDULE_NAME" \
+    WANT_ARCHIVE="$ARCHIVE_ON_FINISH" \
     python3 - <<'PY'
 import json, os, sys
 
@@ -134,6 +138,7 @@ same = (
     and cfg.get("provider") == os.environ["WANT_PROVIDER"]
     and cfg.get("modeId") == os.environ["WANT_MODE"]
     and cfg.get("cwd") == os.environ["WANT_CWD"]
+    and bool(cfg.get("archiveOnFinish")) == (os.environ["WANT_ARCHIVE"] == "1")
 )
 sys.exit(0 if same else 1)
 PY
@@ -174,7 +179,7 @@ PY
 # Plist
 # ==========================================
 write_plist() {
-    # Dwa odpalenia guarda dziennie: preflight przed rutyną (Docker + demon) i catch-up po niej.
+    # Dwa odpalenia guarda dziennie: preflight przed rutyną (demon Paseo) i catch-up po niej.
     local pre_total=$(( RUN_HOUR * 60 + RUN_MINUTE - GUARD_PRE_MINUTES ))
     local post_total=$(( RUN_HOUR * 60 + RUN_MINUTE + GUARD_DELAY_MINUTES ))
     local pre_hour=$(( (pre_total / 60 + 24) % 24 ))
@@ -307,14 +312,6 @@ do_status() {
     fi
     echo "  Log: $LOG_FILE"
     echo
-
-    echo -e "${YELLOW}Serwery MCP (Docker)${NC}"
-    if docker info &> /dev/null; then
-        docker compose -f "$PROJECT_ROOT/docker-compose.yml" ps --format '  {{.Name}}\t{{.Status}}' 2>/dev/null \
-            || echo "  (brak kontenerów)"
-    else
-        echo -e "  ${RED}✗${NC} Docker nie odpowiada"
-    fi
 }
 
 do_uninstall() {
@@ -338,7 +335,7 @@ do_uninstall() {
         echo -e "  ${GREEN}✓${NC} plist usunięty"
     fi
     echo
-    echo -e "${GREEN}Gotowe.${NC} Kontenerów Dockera ani logów nie ruszam."
+    echo -e "${GREEN}Gotowe.${NC} Logów nie ruszam."
 }
 
 do_install() {
@@ -398,6 +395,7 @@ do_install() {
             --prompt "$PROMPT" \
             --provider "$PROVIDER" \
             --mode "$MODE" \
+            "$ARCHIVE_FLAG" \
             --cwd "$PROJECT_ROOT" > /dev/null
         if [ "${found##*$'\t'}" = "paused" ]; then
             run paseo_cli schedule resume "$schedule_id" > /dev/null
@@ -424,6 +422,7 @@ do_install() {
                 --target new-agent \
                 --provider "$PROVIDER" \
                 --mode "$MODE" \
+                "$ARCHIVE_FLAG" \
                 --cwd "$PROJECT_ROOT" \
                 --json \
                 "$PROMPT")"

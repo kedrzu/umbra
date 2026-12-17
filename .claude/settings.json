@@ -2,15 +2,7 @@
   "permissions": {
     "allow": [
       "Bash(bun umbra gmail:*)",
-      "mcp__calendar__list-calendars",
-      "mcp__calendar__list-events",
-      "mcp__calendar__get-event",
-      "mcp__calendar__search-events",
-      "mcp__calendar__list-colors",
-      "mcp__calendar__get-freebusy",
-      "mcp__calendar__get-current-time",
-      "mcp__calendar__manage-accounts",
-      "mcp__calendar__create-event",
+      "Bash(bun umbra calendar:*)",
       "mcp__qmd__*",
       "mcp__obsidian-search__*",
       "mcp__exa__*",
@@ -31,16 +23,11 @@
     ],
     "deny": [
       "Bash(bun umbra gmail auth:*)",
+      "Bash(bun umbra calendar auth:*)",
       "Bash(bun umbra secrets run:*)",
-      "Bash(bun umbra gmail thread label *TRASH*)",
-      "Bash(bun umbra gmail thread label *Trash*)",
-      "Bash(bun umbra gmail thread label *trash*)",
       "Bash(bun umbra gmail thread label *SPAM*)",
       "Bash(bun umbra gmail thread label *Spam*)",
-      "Bash(bun umbra gmail thread label *spam*)",
-      "mcp__calendar__update-event",
-      "mcp__calendar__delete-event",
-      "mcp__calendar__respond-to-event"
+      "Bash(bun umbra gmail thread label *spam*)"
     ]
   },
   "model": "sonnet",
@@ -64,7 +51,8 @@
     "skill-improve@kedrzu-skills": true,
     "skill-creator@claude-plugins-official": true,
     "secrets@kedrzu-skills": true,
-    "shopping-research@kedrzu-skills": true
+    "shopping-research@kedrzu-skills": true,
+    "whatsapp@kedrzu-skills": true
   },
   "extraKnownMarketplaces": {
     "kedrzu-skills": {
@@ -78,16 +66,12 @@
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
-    "filesystem": {
-      "allowWrite": [
-        "~/.cache/gmail-cli"
-      ]
-    },
     "network": {
       "allowedDomains": [
         "localhost",
         "127.0.0.1",
         "api.todoist.com",
+        "api.enablebanking.com",
         "*.anthropic.com",
         "*.google.com",
         "*.gstatic.com",
@@ -106,8 +90,17 @@
       ],
       "allowLocalBinding": false
     },
+    "filesystem": {
+      "allowWrite": [
+        "~/.umbra",
+        "~/.cache/gmail-cli",
+        "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/kedrzu/Finanse"
+      ]
+    },
     "excludedCommands": [
-      "qmd"
+      "qmd",
+      "paseo",
+      "scripts/paseo-pin.sh"
     ]
   }
 }

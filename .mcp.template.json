@@ -1,16 +1,5 @@
 {
   "mcpServers": {
-    "calendar": {
-      "command": "/usr/local/bin/docker",
-      "args": ["exec", "-i", "-e", "TRANSPORT=stdio", "umbra-calendar", "node", "build/index.js"]
-    },
-    "qmd": {
-      "command": "${QMD_PATH}",
-      "args": ["mcp"],
-      "env": {
-        "QMD_VAULT_PATH": "${OBSIDIAN_VAULT_PATH}"
-      }
-    },
     "exa": {
       "type": "http",
       "url": "https://mcp.exa.ai/mcp"

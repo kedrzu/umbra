@@ -1,0 +1,8 @@
+# Zadania crona Hermesa, odtwarzane przez ./setup-hermes.sh. Jedna linia na zadanie, pola rozdzielone TAB:
+# nazwa	harmonogram	tryb	co	nadrabianie
+#   tryb: skill (agent z załadowanym skillem; `co` = nazwa skilla) albo script (bez agenta; `co` = plik
+#   w hermes/scripts/, podlinkowany do ~/.hermes/scripts/).
+#   nadrabianie: on = przegapione uruchomienie (uśpiony Mac, restart) idzie raz po powrocie; off = pomijane.
+# Zmiana istniejącego zadania: zmień linię i odpal ./setup-hermes.sh --recreate-cron.
+catch-up	0 8 * * *	skill	catch-up	on
+qmd-refresh	every 1h	script	qmd-refresh.sh	off
