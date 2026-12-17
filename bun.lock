@@ -5,19 +5,19 @@
     "": {
       "name": "umbra",
       "dependencies": {
-        "@nzyme/assistant": "^0.23.0",
-        "@nzyme/cli-core": "^0.23.0",
-        "@nzyme/fetch-utils": "^0.23.0",
-        "@nzyme/gcal-cli": "^0.23.0",
-        "@nzyme/gmail-cli": "^0.23.0",
-        "@nzyme/google-auth": "^0.23.0",
-        "@nzyme/ioc": "^0.23.0",
-        "@nzyme/lastfm-cli": "^0.23.0",
-        "@nzyme/secrets": "^0.23.0",
-        "@nzyme/spotify-cli": "^0.23.0",
-        "@nzyme/ticketmaster-cli": "^0.23.0",
-        "@nzyme/todoist-cli": "^0.23.0",
-        "@nzyme/whatsapp-cli": "^0.23.0",
+        "@nzyme/assistant": "^0.24.0",
+        "@nzyme/cli-core": "^0.24.0",
+        "@nzyme/fetch-utils": "^0.24.0",
+        "@nzyme/gcal-cli": "^0.24.0",
+        "@nzyme/gmail-cli": "^0.24.0",
+        "@nzyme/google-auth": "^0.24.0",
+        "@nzyme/ioc": "^0.24.0",
+        "@nzyme/lastfm-cli": "^0.24.0",
+        "@nzyme/secrets": "^0.24.0",
+        "@nzyme/spotify-cli": "^0.24.0",
+        "@nzyme/ticketmaster-cli": "^0.24.0",
+        "@nzyme/todoist-cli": "^0.24.0",
+        "@nzyme/whatsapp-cli": "^0.24.0",
       },
     },
   },
@@ -64,47 +64,47 @@
 
     "@nodable/entities": ["@nodable/entities@3.1.0", "", {}, "sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ=="],
 
-    "@nzyme/assistant": ["@nzyme/assistant@0.23.0", "", { "dependencies": { "@nzyme/cli-core": "0.23.0", "@nzyme/gmail-cli": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/utils": "0.23.0", "@nzyme/whatsapp-cli": "0.23.0", "drizzle-orm": "^0.45.4" } }, "sha512-yK9cSPPwmj6ybEymrZZAFpOJuVMwMsyRpSPFHap+Mb0H78RZLfoIcSmoyf9EGZoZLz89wDROlb390s9wJftKBA=="],
+    "@nzyme/assistant": ["@nzyme/assistant@0.24.0", "", { "dependencies": { "@nzyme/cli-core": "0.24.0", "@nzyme/gmail-cli": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/utils": "0.24.0", "@nzyme/whatsapp-cli": "0.24.0", "drizzle-orm": "^0.45.4" } }, "sha512-sdH6OIMBlOXAe4wuoeuuH4WpNItTxRD3e4qKauFkNdLyYLW/vwE934T21LUIsaD+KcLTK/4S+2WJ5P+3nBojEg=="],
 
-    "@nzyme/cli-core": ["@nzyme/cli-core@0.23.0", "", { "dependencies": { "@inquirer/prompts": "^9.0.0", "@nzyme/ioc": "0.23.0", "@nzyme/logging": "0.23.0", "@nzyme/node-utils": "0.23.0", "@nzyme/utils": "0.23.0", "clipanion": "^4.0.0-rc.4", "source-map-support": "^0.5.21" } }, "sha512-/Wy7TxT2KXUJjMKP4ucsx79PTiLdcCwxW/8OyrDYlukqCVZp0NsrQ29yjboFjP6P2L9T0wGHnUJAwcg8ii9xrw=="],
+    "@nzyme/cli-core": ["@nzyme/cli-core@0.24.0", "", { "dependencies": { "@inquirer/prompts": "^9.0.0", "@nzyme/ioc": "0.24.0", "@nzyme/logging": "0.24.0", "@nzyme/node-utils": "0.24.0", "@nzyme/utils": "0.24.0", "clipanion": "^4.0.0-rc.4", "source-map-support": "^0.5.21" } }, "sha512-lZyIt+fFSPfFsQM71OLGK17hj40cGT/sSFGu2nPBU8+CPvrY01kzjdIwr1sxTPyjPqxLhfCH2w1+fHHAvli7ww=="],
 
-    "@nzyme/config": ["@nzyme/config@0.23.0", "", { "dependencies": { "@nzyme/ioc": "0.23.0", "@nzyme/types": "0.23.0", "@nzyme/utils": "0.23.0" } }, "sha512-1ZzP5raUR1rC5Qc11STCc0yU3OIB66qcRSYYHOkYBWR1kpAuOb0s2y66wSCQGd+36WQc5CTpVCx3WKFmYHvt1w=="],
+    "@nzyme/config": ["@nzyme/config@0.24.0", "", { "dependencies": { "@nzyme/ioc": "0.24.0", "@nzyme/types": "0.24.0", "@nzyme/utils": "0.24.0" } }, "sha512-BIy3BQv7a4kVaSwOANY0PHKSPIRx+KylifeFXa5nHO9QulC7ylp+bke8kEmCEnZA5Z6tL86XjSqpGiAxZb7WPw=="],
 
-    "@nzyme/fetch-utils": ["@nzyme/fetch-utils@0.23.0", "", { "dependencies": { "@nzyme/types": "0.23.0", "@nzyme/xml-utils": "0.23.0", "ufo": "^1.6.4" } }, "sha512-CTknC8sZELdA7GrBEInqH8zCKUMRvk9ujGb9kuvKTJvpZfpILsNWRdEp9XbcPrG308mTGEaG7JRhD/RMbFp/Vg=="],
+    "@nzyme/fetch-utils": ["@nzyme/fetch-utils@0.24.0", "", { "dependencies": { "@nzyme/types": "0.24.0", "@nzyme/xml-utils": "0.24.0", "ufo": "^1.6.4" } }, "sha512-1f2ORP9BubdkEvm9G3FKsXKKNUUPuvDg0lTvY8nR/46s7mF5ErinwlL12t1JdKWSprGchd3pcoHZ0zr00mDpNQ=="],
 
-    "@nzyme/gcal-cli": ["@nzyme/gcal-cli@0.23.0", "", { "dependencies": { "@googleapis/calendar": "^20.2.0", "@nzyme/cli-core": "0.23.0", "@nzyme/google-auth": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/utils": "0.23.0" } }, "sha512-iYhF8AmwaM16gQLRXt4WBg5X7T5sLdoQSQluXXJKKJ6selra9HjQdWi9H7RzxlqS6tDT6ALBnwI966Kb6sYe7w=="],
+    "@nzyme/gcal-cli": ["@nzyme/gcal-cli@0.24.0", "", { "dependencies": { "@googleapis/calendar": "^20.2.0", "@nzyme/cli-core": "0.24.0", "@nzyme/google-auth": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/utils": "0.24.0" } }, "sha512-kIfktoI8IIu7I/xe2sU9pTU6NJfU8kpWRp6faOtCIlYSIiQ71TcIZtVJhkmc0BgiSB0gB8ERjuX8wPLWLadKGA=="],
 
-    "@nzyme/gmail-cli": ["@nzyme/gmail-cli@0.23.0", "", { "dependencies": { "@googleapis/gmail": "^22.1.0", "@joplin/turndown-plugin-gfm": "^1.0.68", "@nzyme/cli-core": "0.23.0", "@nzyme/google-auth": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/node-utils": "0.23.0", "@nzyme/secrets": "0.23.0", "@nzyme/utils": "0.23.0", "email-forward-parser": "^1.7.2", "email-reply-parser": "^2.3.5", "marked": "^18.0.14", "nodemailer": "^10.0.12", "turndown": "^7.2.2" }, "bin": { "gmail": "bin/gmail.js" } }, "sha512-YA1C87XdDkVSha4SxAkFUL9hppHgk9x93JtGM9uRVO7X8ytSz9uuRChUOxC0AYvsl5ZhQ/yclTdgn/1eicYp+Q=="],
+    "@nzyme/gmail-cli": ["@nzyme/gmail-cli@0.24.0", "", { "dependencies": { "@googleapis/gmail": "^22.1.0", "@joplin/turndown-plugin-gfm": "^1.0.68", "@nzyme/cli-core": "0.24.0", "@nzyme/google-auth": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/node-utils": "0.24.0", "@nzyme/secrets": "0.24.0", "@nzyme/utils": "0.24.0", "email-forward-parser": "^1.7.2", "email-reply-parser": "^2.3.5", "marked": "^18.0.14", "nodemailer": "^10.0.12", "turndown": "^7.2.2" }, "bin": { "gmail": "bin/gmail.js" } }, "sha512-eT8zRcIHx0pdP/3VUL4EhUVajjMJQDJYMg0oNCMHt7DqTVsen2Es/8XukjhvaWwKE5luiFNnztc+5TndyKmtYw=="],
 
-    "@nzyme/google-auth": ["@nzyme/google-auth@0.23.0", "", { "dependencies": { "@nzyme/cli-core": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/node-utils": "0.23.0", "@nzyme/secrets": "0.23.0", "google-auth-library": "^11.3.4" } }, "sha512-PJHOPbbxSLFiVAkq9n8ihRAgSN/YfDKthrWWztbiCW8gHtKGeeQ0lTbzflyyUqt++qrGh9xv6DeRYnLgMpnHqQ=="],
+    "@nzyme/google-auth": ["@nzyme/google-auth@0.24.0", "", { "dependencies": { "@nzyme/cli-core": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/node-utils": "0.24.0", "@nzyme/secrets": "0.24.0", "google-auth-library": "^11.3.4" } }, "sha512-VKBlnSD+0eHC/Yyk+7LclLYlYy/j+ZKgO9dn/qr3gguC2CG13zaui8P9TSIK14vSAuxvB3yDpfIdOeHvpyQzLA=="],
 
-    "@nzyme/ioc": ["@nzyme/ioc@0.23.0", "", { "dependencies": { "@nzyme/types": "0.23.0", "@nzyme/utils": "0.23.0", "type-fest": "^5.10.0" } }, "sha512-o31MU4pc5krkPPQKaiP6xnVT9+arXY8shmTLZpJMDG3xEVUpfZnxnXS0d4EXlMJZ/obWayUYGwoavhHi4V94ZA=="],
+    "@nzyme/ioc": ["@nzyme/ioc@0.24.0", "", { "dependencies": { "@nzyme/types": "0.24.0", "@nzyme/utils": "0.24.0", "type-fest": "^5.10.0" } }, "sha512-elrZZiTynUN+ROFiyXjXYhI3LMEm6xG2VLBrlZ2bSAYasFCV7o7MTW3S3m+r8V/Mm2thC/gS83oUod55UKlBbw=="],
 
-    "@nzyme/lastfm-cli": ["@nzyme/lastfm-cli@0.23.0", "", { "dependencies": { "@nzyme/cli-core": "0.23.0", "@nzyme/fetch-utils": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/utils": "0.23.0", "ufo": "^1.6.4" } }, "sha512-ThliGpwpq2z6/sbnJMkdgEH4x5FGZQYWw6WKUmAaXZFLpPHf4j/P82kQJcw56NOtkIff2MhEtq8J8AwcT6HtCQ=="],
+    "@nzyme/lastfm-cli": ["@nzyme/lastfm-cli@0.24.0", "", { "dependencies": { "@nzyme/cli-core": "0.24.0", "@nzyme/fetch-utils": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/utils": "0.24.0", "ufo": "^1.6.4" } }, "sha512-XrsBy4N/hgT21TzPpHiLz04ntgS1pwB1UfbOmz3xy4BNy5+5aOeVEg1S2SX21MRjZPVxG/QhidS3iiNZKLA4UQ=="],
 
-    "@nzyme/logging": ["@nzyme/logging@0.23.0", "", { "dependencies": { "@nzyme/ioc": "0.23.0", "@nzyme/types": "0.23.0", "@nzyme/utils": "0.23.0", "chalk": "^6.0.1", "cli-highlight": "^2.1.11", "yaml": "^2.9.1" } }, "sha512-1lHQ8StS/den0+v/FgCZGmHKsmR23aeTm3Coc8cCwMZUfwSehcJGTGdZeTOl4oLGAAIRBDjSFfM3V2C8Gg1sXQ=="],
+    "@nzyme/logging": ["@nzyme/logging@0.24.0", "", { "dependencies": { "@nzyme/ioc": "0.24.0", "@nzyme/types": "0.24.0", "@nzyme/utils": "0.24.0", "chalk": "^6.0.1", "cli-highlight": "^2.1.11", "yaml": "^2.9.1" } }, "sha512-M5FzrRxnbGQXR6lcnx588I1Ogorgm2svR0JF+lPiH1Fu+soPUe5wFNjjq6fn4dNBseTcx/R5o1PP0dkBp0Lj2w=="],
 
-    "@nzyme/node-utils": ["@nzyme/node-utils@0.23.0", "", {}, "sha512-GPtJODhBSTtL+uG3CG1wEDkqsApMcGBbc+tpEuwiqCNf6aKy7DYhGhgnM+eKgat/WridVP8kSGQ47rQ+cwpKLw=="],
+    "@nzyme/node-utils": ["@nzyme/node-utils@0.24.0", "", {}, "sha512-sRZa1fYgsuKZp6wUkjgHi162zupBZqebsTu2aqMHIKNNBXqF2H8vkXnovtgGkObSXE7eAuPnoXTtkwM0bfaXMw=="],
 
-    "@nzyme/openapi": ["@nzyme/openapi@0.23.0", "", { "dependencies": { "@nzyme/fetch-utils": "0.23.0", "@nzyme/types": "0.23.0", "@nzyme/utils": "0.23.0", "ufo": "^1.6.4", "undici-types": "^8.12.2" } }, "sha512-TbR2+9XR2Y2GicCxtmP8DaAqjtnbkE2XFNxJN/DugwCvMn3qY4HVuayPVb4O0LCepoMeUpV4slX6OZlx/jK8Rg=="],
+    "@nzyme/openapi": ["@nzyme/openapi@0.24.0", "", { "dependencies": { "@nzyme/fetch-utils": "0.24.0", "@nzyme/types": "0.24.0", "@nzyme/utils": "0.24.0", "ufo": "^1.6.4", "undici-types": "^8.12.2" } }, "sha512-Ijhq9REzssczChELgtuXEIxsdYU2m2Tr/xvcD865ho6L/Q1lAZq4sXKi5ereh/NTjyitTYnqhW5nqolZP2RQTw=="],
 
-    "@nzyme/openapi-cli": ["@nzyme/openapi-cli@0.23.0", "", { "dependencies": { "@nzyme/cli-core": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/utils": "0.23.0" } }, "sha512-TXDYK/PwZMYtYNa/LdyNrmq0HqoYPXpJJcJXZtOCxz49U8IzvHmqttLt/MNBhLvXqiZe2n990VxoZFR1IUotNA=="],
+    "@nzyme/openapi-cli": ["@nzyme/openapi-cli@0.24.0", "", { "dependencies": { "@nzyme/cli-core": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/utils": "0.24.0" } }, "sha512-w808Qt5ur7cI+ZdrqjvNZpOFd3dGOD4n/u5iOrQ0hpQHo86+8ir/rjE5M1+1l831+JRN843efd/nApInz9lp8Q=="],
 
-    "@nzyme/secrets": ["@nzyme/secrets@0.23.0", "", { "dependencies": { "@nzyme/cli-core": "0.23.0", "@nzyme/config": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/logging": "0.23.0" } }, "sha512-r1ZcOOjY1VZxPxL/keTCbueaaDj4cGiAp15dAIGvmVM78YqXARmWlnRqFIl5LpBEbEXgxn866YXQPfAhGcViZA=="],
+    "@nzyme/secrets": ["@nzyme/secrets@0.24.0", "", { "dependencies": { "@nzyme/cli-core": "0.24.0", "@nzyme/config": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/logging": "0.24.0" } }, "sha512-OGUcMxnK35+gNBkZldpXGi3RiaxxBXqnkuSrBojrEClBt7nqlzwaAolLvDXDComcW1wCQhJsXSXeXS0ZHar7yg=="],
 
-    "@nzyme/spotify-cli": ["@nzyme/spotify-cli@0.23.0", "", { "dependencies": { "@nzyme/cli-core": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/logging": "0.23.0", "@nzyme/node-utils": "0.23.0", "@nzyme/openapi": "0.23.0", "@nzyme/openapi-cli": "0.23.0", "@nzyme/secrets": "0.23.0", "@nzyme/types": "0.23.0" } }, "sha512-Ut3QZDrX380219R3xxwk9BqWH2yUYPv3LIDZVrs8sgAPCbMtJ7/YFPjreixVKiNqDuge0kj/pnJQIf+b8h8wJQ=="],
+    "@nzyme/spotify-cli": ["@nzyme/spotify-cli@0.24.0", "", { "dependencies": { "@nzyme/cli-core": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/logging": "0.24.0", "@nzyme/node-utils": "0.24.0", "@nzyme/openapi": "0.24.0", "@nzyme/openapi-cli": "0.24.0", "@nzyme/secrets": "0.24.0", "@nzyme/types": "0.24.0" } }, "sha512-LmXYW8GhnuTZYvGSVUslL49gRBwt5aG2Xsxk+YYI+mMIC8EsdrHl6Z0lxnriO8Nnm5D362fVX3qiHrsrkEbS9Q=="],
 
-    "@nzyme/ticketmaster-cli": ["@nzyme/ticketmaster-cli@0.23.0", "", { "dependencies": { "@nzyme/cli-core": "0.23.0", "@nzyme/fetch-utils": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/logging": "0.23.0" } }, "sha512-Jk+c3gx3B8zK3FHDcTATqOrGexPiVIzYnRrTJ4nUFvnYQwiXjcjKejN8Xt5vc8fIOpksyQf10zQd2JLIPW/d3Q=="],
+    "@nzyme/ticketmaster-cli": ["@nzyme/ticketmaster-cli@0.24.0", "", { "dependencies": { "@nzyme/cli-core": "0.24.0", "@nzyme/fetch-utils": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/logging": "0.24.0" } }, "sha512-EWJIjZHlLzqAsRf8f95OOPofjeCO0nPNAVvxWr3R561VFZ9MLHqzCW20SXtBxxO8RYzj4aTh7EFNCtMy18ub1g=="],
 
-    "@nzyme/todoist-cli": ["@nzyme/todoist-cli@0.23.0", "", { "dependencies": { "@nzyme/cli-core": "0.23.0", "@nzyme/fetch-utils": "0.23.0", "@nzyme/ioc": "0.23.0", "@nzyme/openapi-cli": "0.23.0", "@nzyme/utils": "0.23.0", "ufo": "^1.6.4" } }, "sha512-d9TktyBdA3SGCDVTkdzUVlgZbFqjD6UkNkV8nOjrMzWHreXLIg84gcUAY/iUchCiszQj51zEMf42kL1gEm2atg=="],
+    "@nzyme/todoist-cli": ["@nzyme/todoist-cli@0.24.0", "", { "dependencies": { "@nzyme/cli-core": "0.24.0", "@nzyme/fetch-utils": "0.24.0", "@nzyme/ioc": "0.24.0", "@nzyme/openapi-cli": "0.24.0", "@nzyme/utils": "0.24.0", "ufo": "^1.6.4" } }, "sha512-luKrgPtrCrnSzD0Hvd3LvNDpuKRFE4ZYJh4cS+MqtS9u4xEQCJBGd4AuSZhukbGsL30qGGmbPt5h5bDnCLuu1w=="],
 
-    "@nzyme/types": ["@nzyme/types@0.23.0", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "type-fest": "^5.10.0" } }, "sha512-iReBszWtXJnwdWwFMDbgx9jytdZkAkdDkb8WYP82RYhmMQIIEbNHPvodXKv5YtosW7T0q42Mdj5TEj7GN2Frsg=="],
+    "@nzyme/types": ["@nzyme/types@0.24.0", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "type-fest": "^5.10.0" } }, "sha512-b30r6c7FGBfSvWDQQjb8GVnofqK5iYtIurgLm44UdnQgu7/foNSiqKC24yU7ntjiSQlaYAmt2Fd2fU/C1SWABw=="],
 
-    "@nzyme/utils": ["@nzyme/utils@0.23.0", "", { "dependencies": { "@nzyme/types": "0.23.0", "date-fns": "^4.4.0", "fast-deep-equal": "^3.1.3" } }, "sha512-n6GzALrBcQfbqcsmPjls0lzkX0V2q1ntclytxpcvyb3eFDSKQR9mjeFUaxuKFFA/jUERtw3OKrmlBfy5CbeZ7w=="],
+    "@nzyme/utils": ["@nzyme/utils@0.24.0", "", { "dependencies": { "@nzyme/types": "0.24.0", "date-fns": "^4.4.0", "fast-deep-equal": "^3.1.3" } }, "sha512-fjKRukrRNmbvnODc6Rmy6zZww/F4s71/nO1xsqokeYSmaMUnUlK1oI3sMo88okHn8LNsZUpeLG4Som92qG2viA=="],
 
-    "@nzyme/whatsapp-cli": ["@nzyme/whatsapp-cli@0.23.0", "", { "dependencies": { "@nzyme/cli-core": "0.23.0", "@nzyme/utils": "0.23.0" }, "bin": { "whatsapp": "bin/whatsapp.js" } }, "sha512-D6XdpDa+ooo+a5YCw1oEdAMsD0YfeisV10Shyf71925pw21KX8YwCPKHLPcuseSz0Fz7x6QvY+GM5jTbzmtSjA=="],
+    "@nzyme/whatsapp-cli": ["@nzyme/whatsapp-cli@0.24.0", "", { "dependencies": { "@nzyme/cli-core": "0.24.0", "@nzyme/utils": "0.24.0" }, "bin": { "whatsapp": "bin/whatsapp.js" } }, "sha512-D6LFygHI9Gu8MnDGSisbLYmyqpkZYBgsHZU6n5u4y0rtuloL9+VFhlW3HcPep9uw6F1AK25sp1+4hp2Oa8iNyQ=="],
 
-    "@nzyme/xml-utils": ["@nzyme/xml-utils@0.23.0", "", { "dependencies": { "fast-xml-parser": "^5.11.2" } }, "sha512-SU/8zkh6L3/lDf3k62Le5mfkQt+6ZS3eibLNv51Bn2oH8ewadxLlX3Oo2z4gl5d0dSjInODBR8qHXH/+jmjgeg=="],
+    "@nzyme/xml-utils": ["@nzyme/xml-utils@0.24.0", "", { "dependencies": { "fast-xml-parser": "^5.11.2" } }, "sha512-aeW6w5C2uD26zh1zSSFbj+AVFGtuH7K3XZjW6vS+mgBWF63EAiRRgP8QT5nzNksczsWjqrTvt71xOpltBDzi0A=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

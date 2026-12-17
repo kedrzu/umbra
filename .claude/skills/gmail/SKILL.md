@@ -37,7 +37,10 @@ służbowa (kedrzu@healed.care) jest poza zakresem (D10).
   Załączniki dodajesz przez `--attach <ścieżka>`, a obrazek w treści to `![opis](ścieżka)`. Poprawka
   szkicu to `draft update`, nie nowy szkic: przed szkicem odpowiedzi sprawdź `draft list --thread`.
   `draft discard` wolno tylko na własnych, zastąpionych szkicach.
-- **Nigdy nie wysyłasz** (takiej komendy nie ma) i **sam nigdy nie przenosisz do Kosza ani do spamu**.
+- **Nigdy nie wysyłasz** (takiej komendy nie ma) i nigdy nie oznaczasz jako spam.
+- **Kosz** (`thread label <threadId> --add TRASH`, D21) tylko dla wątków, o których wyrzucenie Michał poprosił
+  albo które obejmuje reguła „Kosz” w `Poczta.md`. Nigdy z własnego osądu. Najpierw obejrzyj listę wątków, a
+  potem powiedz, ile i czego wyrzuciłeś. Cofnięcie w ciągu 30 dni: `--remove TRASH`.
 - **Filtry** tworzysz tylko z jawną zgodą Michała na konkretny filtr: zaakceptowana propozycja
   (`catch-up` skill) albo jego wyraźne „tak” w rozmowie na filtr, który nazwałeś z kryterium i akcją
   (labelka kategorii, `AI/Skip`, archiwizacja, Kosz). Kosz (`--add TRASH`) wolno tylko wtedy, gdy zgoda

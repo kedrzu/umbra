@@ -27,6 +27,8 @@ export const UMBRA_LEDGER_SOURCES: readonly LedgerSource[] = [
         gmail: UmbraGmail,
         account: PERSONAL_GMAIL,
         handledLabel: 'AI/Done',
+        // Mail the person said the agent need not read: their Gmail filters label it (D14).
+        skip: message => message.labels.includes('AI/Skip'),
         link: threadId => `https://mail.google.com/mail/?authuser=${PERSONAL_GMAIL}#all/${threadId}`,
     }),
 ];

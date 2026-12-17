@@ -163,7 +163,7 @@ markerów): `AI/Skip` nie mówi, co zrobiono z mailem, tylko że agent ma go nie
 **Filtry Gmaila mogą przenosić pocztę do Kosza**, jeśli tak ustalimy dla danego rodzaju poczty. Każdy
 filtr, a Koszowy tym bardziej, agent tworzy tylko po mojej jawnej zgodzie na propozycję, która nazywa
 go wprost (kryterium i akcję). Kosz to jedyne „kasowanie”, jakie robią filtry (do odzyskania 30 dni).
-Poza filtrami agent nadal niczego nie przenosi do Kosza ani do spamu. (2026-12-14, właściciel)
+Wątki poza filtrami: D21. (2026-12-14, właściciel)
 
 **Jak to jest zbudowane.** Źródło Gmaila w `@nzyme/assistant` bierze hook `skip(mail)` (metadane:
 nadawca, adresaci, temat, nazwy labelek, data), a nie nazwę labelki w konfiguracji. Umbra podaje w
@@ -172,8 +172,8 @@ prawdy zmienianym bez wdrożenia. Zaległości ocenia ponownie osobna komenda re
 każda synchronizacja. Filtry z Koszem `gmail-cli` przyjmuje domyślnie; spam i przekazywanie są zawsze
 odrzucane. (2026-12-14, właściciel: „proste hooki zamiast konfiguracji labelek”, „Kosz by default”)
 
-**Na razie** obie zmiany czekają na wydanie `@nzyme/*` (PR-y #404 i #405 w `nzyme`). Do tego czasu
-filtry nadają `AI/Skip`, ale rejestr jeszcze go nie rozpoznaje.
+**Działa od 2026-12-17** (`@nzyme/*` z PR-ami #404 i #405 z `nzyme`): rejestr pomija `AI/Skip`, a
+`gmail filters create --add TRASH` tworzy filtr z Koszem.
 
 ## D15
 
@@ -191,7 +191,7 @@ Hermesem”, codziennie o 8:00)
 
 **Poranny przebieg ma swój przypięty workspace „☕ Poranna odprawa · <dzień> <DD.MM>”, którego Paseo nie
 archiwizuje. Przypięty jest zawsze tylko dzisiejszy, bo `scripts/paseo-pin.sh` odpina wczorajszy. Raport
-to podsumowanie dnia w sekcjach (dziś, do zrobienia, czeka na decyzję, co zrobiłem rano, warto wiedzieć,
+to podsumowanie dnia w sekcjach (do zrobienia, czeka na decyzję, co zrobiłem rano, warto wiedzieć,
 problemy) z numeracją ciągłą przez całą odpowiedź. Tak samo numerowana jest każda odpowiedź „co teraz”.
 Telegram z przebiegu znika.** (2026-12-15, właściciel)
 
@@ -266,3 +266,26 @@ działają deterministycznie przy każdym syncu, także bez agenta. Przelewy do 
 ThinkDeep są w liście, ale nie liczą się do wydatków: inaczej miesiąc z wpłatą do brokera wyglądałby
 na miesiąc ogromnych wydatków.
 
+## D20
+
+**Raport z przebiegu i „co mam na talerzu” nie wypisują kalendarza. Wydarzenie pojawia się tylko wtedy,
+gdy asystent mówi o nim coś nowego: sam je dodał, zmienił albo skasował, albo źródło mówi co innego niż
+kalendarz. O plan dnia pytam sam.** (2026-12-17, właściciel: „nie potrzebuję mieć zestawienia rzeczy,
+które mam w kalendarzu i o których wiem”)
+
+**Zastępuje** sekcję „Dziś” w raporcie (D16).
+
+**Dlaczego.** Raport ma mówić to, czego nie wiem. Przepisany kalendarz zajmuje miejsce na górze i
+odsuwa to, co wymaga decyzji.
+
+## D21
+
+**Asystent może przenosić wątki Gmaila do Kosza, gdy o to poproszę albo gdy obejmuje je moja reguła
+„Kosz” w `Poczta.md`. Nie robi tego z własnego osądu. Spam nadal jest zablokowany.** (2026-12-17,
+właściciel: „wyłączmy ten zakaz przenoszenia wątków do kosza przez asystenta”, Kosz ma 30 dni retencji)
+
+**Zastępuje** zdanie z D14, że poza filtrami agent niczego nie przenosi do Kosza. Z
+`.claude/settings.json` znikają blokady `thread label … TRASH`, a blokady spamu zostają.
+
+**Dlaczego.** Filtr działa tylko na nową pocztę, więc stare maile tego samego rodzaju musiałem wyrzucać
+ręcznie. Kosz trzyma pocztę 30 dni, a `--remove TRASH` ją przywraca.

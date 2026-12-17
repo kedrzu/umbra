@@ -36,7 +36,8 @@ await execute({
             auth: UMBRA_GMAIL_AUTH,
             // No status, priority or to-do labels (docs/design/assistant D5): the ledger keeps what was handled,
             // Todoist what is to do, and a label only names a kind of mail.
-            // Filters only add and remove labels; the agent creates one once the person accepts its proposal.
+            // Filters add and remove labels or move mail to the Trash (D14); the agent creates one once the person
+            // accepts its proposal.
             filters: true,
             reply: { locale: 'pl', timeZone: 'Europe/Warsaw' },
         }),

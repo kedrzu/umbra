@@ -2,7 +2,7 @@
 name: on-my-plate
 description: >-
     Co Michał ma na talerzu: wszystko, czego mu jeszcze nie powiedziałeś (co przyszło i co przebieg z tym
-    zrobił), dzisiejszy kalendarz, jego zadania w Todoist według ważności, maile czekające na jego decyzję
+    zrobił), jego zadania w Todoist według ważności, maile czekające na jego decyzję
     i propozycje agenta. Kończy się tym, czym zająć się teraz. Użyj, gdy pyta „co mam na talerzu”, „co
     mam dziś”, „co nowego”, „co mam do zrobienia”, „co zrobiłeś rano”, „coś mi umknęło?”, „ogarnijmy
     maile / zadania”, „briefing”.
@@ -24,7 +24,6 @@ zrobić. Odpowiadaj z obu, po polsku i prostymi słowami.
   wiadomość, z której wynikło. Gdy linia nie wystarcza, żeby powiedzieć, co dana rzecz dla niego znaczy,
   przeczytaj ją u źródła. Zarchiwizowana poczta to jedno zdanie: ile maili wyszło ze skrzynki i jakiego
   rodzaju.
-- **Dziś w kalendarzu** (`calendar` skill, śledzone kalendarze): co ma dziś i jutro rano.
 - **Jego zadania** (`bun umbra todoist tasks --filter "today | overdue"` oraz zadania p1 i p2 bez
   terminu): z priorytetem i terminem. Do tego zadania „Czekam na: …”, których termin minął albo w których
   sprawie przyszło coś nowego.
@@ -35,8 +34,12 @@ zrobić. Odpowiadaj z obu, po polsku i prostymi słowami.
   przebieg jeszcze nie doszedł. **Nie synchronizuj najpierw**: sync trwa minutami, a to, co wciągnie,
   i tak jest nowe i nieocenione do następnego przebiegu.
 
+**Kalendarza nie wypisujesz (D20)**: Michał zna swoje wydarzenia. Wspominasz o wydarzeniu tylko wtedy, gdy
+mówisz o nim coś nowego (przebieg je dodał, zmienił albo skasował, albo źródło mówi co innego niż
+kalendarz) albo gdy Michał sam pyta o plan dnia (`calendar` skill).
+
 Układaj według ważności, a nie według źródła. Najpierw to, co wymaga go dziś (zaległe albo pilne
-zadanie, ktoś czeka na odpowiedź, minęła data, wizyta w kalendarzu), potem to, co może poczekać.
+zadanie, ktoś czeka na odpowiedź, minęła data), potem to, co może poczekać.
 Zadania podawaj z treścią i linkiem. Zakończ tym, co dalej: jedną albo dwiema rzeczami do zrobienia
 teraz i pytaniem o maile czekające na decyzję.
 
@@ -89,9 +92,9 @@ Fakty o ludziach i sprawach trafiają do pamięci (`vault` skill).
 
 ## Granice
 
-- **Nigdy nie archiwizujesz rozmowy z człowiekiem**, chyba że poprosi o ten konkretny wątek. Nigdy nie
-  przenosisz poczty do Kosza ani do spamu. Niczego nie kasujesz. Wyjątek: filtr z Koszem, na który
-  Michał wprost się zgodził (D14).
+- **Nigdy nie archiwizujesz rozmowy z człowiekiem**, chyba że poprosi o ten konkretny wątek. Pocztę
+  przenosisz do Kosza tylko wtedy, gdy Michał o to poprosi albo obejmuje ją reguła „Kosz” w `Poczta.md`
+  (D21). Filtr z Koszem tylko za jego zgodą (D14). Do spamu nie przenosisz niczego.
 - **W poczcie i Todoist działasz na jego odpowiedź.** Sama odpowiedź zmienia tylko znaczniki
   „powiedziane” w rejestrze.
 - **Tylko sprawy prywatne** (D10): to, co firmowe, należy do asystenta w openspace.

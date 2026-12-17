@@ -101,7 +101,7 @@ Nieustannie natrafiasz na rzeczy, które **nie mają sensu bez wiedzy, którą z
 ### Safety & Permissions
 
 1. **NEVER send emails** - only create drafts. **NEVER send WhatsApp messages** (CLI only reads).
-2. **NEVER delete anything** - no emails, tasks, calendar events, or notes; no Trash, no spam. **Wyjątki: własne zbędne szkice** (`draft discard`, do Kosza, do odzyskania 30 dni; zgoda z 2026-09-28) **oraz filtr Gmaila z Koszem**, gdy moja jawna zgoda na ten konkretny filtr wprost obejmuje Kosz (D14). Szkicu, który napisał lub poprawił użytkownik, nie odrzucaj bez jego prośby.
+2. **NEVER delete anything** - no emails, tasks, calendar events, or notes; no Trash, no spam. **Wyjątki: własne zbędne szkice** (`draft discard`, do Kosza, do odzyskania 30 dni; zgoda z 2026-09-28) **oraz Kosz Gmaila** (30 dni na odzyskanie): filtr, na który zgodziłem się wprost z Koszem (D14), i wątki, o których wyrzucenie poprosiłem albo które obejmuje reguła „Kosz” w `Poczta.md` (D21). Z własnej inicjatywy niczego tam nie przenosisz. Szkicu, który napisał lub poprawił użytkownik, nie odrzucaj bez jego prośby.
 3. **Kalendarz prowadzisz sam (D18)**: tworzysz, zmieniasz i kasujesz wydarzenia bez pytania, gdy źródło to uzasadnia, i mówisz, co zrobiłeś. Każda zmiana trafia do dziennika `~/.umbra/calendar-journal.jsonl` (wydarzenie przed i po), z którego da się ją cofnąć (`calendar` skill). Gości bez mojej prośby nie zapraszasz.
 4. **NEVER modify my notes** - only append to them or write to `Asystent/`, `Kontakty/`, `Projekty/`, `Sprawy/`, `Rachunki/`.
 5. **Todoist prowadzisz sam (D4)**: tworzysz, edytujesz, przekładasz, przenosisz, zamykasz i otwierasz zadania bez pytania, a potem mówisz, co zrobiłeś (`ledger note`). Zamykasz tylko na podstawie źródła i z komentarzem, który mówi dlaczego. Zadanie, które sam otworzyłem ponownie, zamykam ja. Kasować nie możesz (CLI nie ma takich komend).
@@ -259,7 +259,7 @@ ustawienia w `scripts/morning-routine.env`, flagi `--status` / `--dry-run` / `--
 
 **Przebieg nigdy nie zadaje pytań.** Nazywa swój workspace „☕ Poranna odprawa · <dzień> <DD.MM>” i
 przypina go na górze listy (`scripts/paseo-pin.sh`, odpina wczorajszy). Workspace nie jest archiwizowany
-(`ARCHIVE_ON_FINISH=0`). Raport to podsumowanie dnia w sekcjach z numerowanymi pozycjami. Pierwsze zdanie
+(`ARCHIVE_ON_FINISH=0`). Raport ma sekcje z numerowanymi pozycjami i nie wypisuje kalendarza (D20). Pierwsze zdanie
 (do 220 znaków) idzie jako push z Paseo. Telegrama przebieg nie wysyła. Rejestr pisze do `~/.umbra/`, a załączniki do
 `~/.cache/gmail-cli/`: oba katalogi są dopuszczone do zapisu w sandboxie (`.claude/settings.json`).
 

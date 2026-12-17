@@ -25,9 +25,6 @@
       "Bash(bun umbra gmail auth:*)",
       "Bash(bun umbra calendar auth:*)",
       "Bash(bun umbra secrets run:*)",
-      "Bash(bun umbra gmail thread label *TRASH*)",
-      "Bash(bun umbra gmail thread label *Trash*)",
-      "Bash(bun umbra gmail thread label *trash*)",
       "Bash(bun umbra gmail thread label *SPAM*)",
       "Bash(bun umbra gmail thread label *Spam*)",
       "Bash(bun umbra gmail thread label *spam*)"
