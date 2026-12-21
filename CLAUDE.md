@@ -222,7 +222,7 @@ CLI wywołanie nie wnosi schematów narzędzi do kontekstu, MCP tak, dlatego wł
 
 | Co | Jak | Skill |
 |----|-----|-------|
-| Rejestr: co do mnie dotarło i co z tym zrobiłeś | `bun umbra ledger sync / status / list / show / mark / told / note / link` | `catch-up`, `on-my-plate` |
+| Rejestr: co do mnie dotarło i co z tym zrobiłeś | `bun umbra ledger sync / status / list / show / mark / told / note / link`; odkładanie na dzień (D22): `ledger defer / deferred / expire` | `catch-up`, `on-my-plate` |
 | Poczta prywatna | `bun umbra gmail …` | `gmail` |
 | Pieniądze: konta ING i Revolut (Enable Banking, tylko odczyt) i karta kredytowa Revoluta (wyciągi z maila) | `bun umbra bank sync / export / transactions / rule add / categorize` | `bank` |
 | Zadania | `bun umbra todoist …` (bez komend kasujących) | `todoist` |
@@ -248,13 +248,13 @@ CLI `bun umbra spotify|lastfm|ticketmaster …`, `--help` przy każdej komendzie
 
 ## Poranny przebieg na harmonogramie
 
-`catch-up` odpala się **sam codziennie o 8:00** przez harmonogram Paseo (prompt `/catch-up unattended`,
+`catch-up` odpala się **sam od poniedziałku do piątku o 8:00** przez harmonogram Paseo (prompt `/catch-up unattended`,
 mode `bypassPermissions`). Konfiguracja jest odtwarzalna: `./setup-morning-routine.sh` (idempotentny,
 ustawienia w `scripts/morning-routine.env`, flagi `--status` / `--dry-run` / `--uninstall`).
 
 | Warstwa | Co robi |
 |---------|---------|
-| Harmonogram Paseo (`cron 0 8 * * *`, target `new-agent`) | Odpala świeżego agenta w tym repo. Uśpiony Mac dostaje zaległy przebieg zaraz po wybudzeniu. |
+| Harmonogram Paseo (`cron 0 8 * * 1-5`, target `new-agent`) | Odpala świeżego agenta w tym repo. Uśpiony Mac dostaje zaległy przebieg zaraz po wybudzeniu. |
 | LaunchAgent `com.sigma.morning-routine` → `scripts/morning-routine-guard.sh` | Nadrabia reboot i restart demona (Paseo przewija wtedy `nextRunAt` bez wykonania), podnosi Docker i demona. Idempotentny po `lastRunAt` harmonogramu. |
 
 **Przebieg nigdy nie zadaje pytań.** Nazywa swój workspace „☕ Poranna odprawa · <dzień> <DD.MM>” i

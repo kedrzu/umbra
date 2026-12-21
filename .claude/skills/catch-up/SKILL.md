@@ -5,7 +5,7 @@ description: >-
     Todoista, przerabia to w świetle Spraw z vaulta, prowadzi zadania w Todoist (tworzy, aktualizuje,
     zamyka ze źródłem), porządkuje skrzynkę, wpisuje twarde terminy do kalendarza, aktualizuje digital
     twina, proponuje poprawki tego, co kosztuje Michała uwagę, i zapisuje, co zrobił, żeby to usłyszał.
-    Uruchamiany przez harmonogram Paseo codziennie o 8:00 (`/catch-up unattended`); ręcznie tylko na
+    Uruchamiany przez harmonogram Paseo od poniedziałku do piątku o 8:00 (`/catch-up unattended`); ręcznie tylko na
     wyraźną prośbę.
 disable-model-invocation: true
 ---
@@ -42,6 +42,20 @@ co kosztuje go uwagę, ma propozycję poprawki. To, co zrobiłeś, czeka w rejes
 Zacznij od wciągnięcia nowości, źródło po źródle, każde z limitem 10 minut: `bun umbra ledger sync
 todoist`, potem `whatsapp`, potem `gmail`. Źródło, które padło albo zgłosiło `NOT SYNCED`, idzie do
 raportu (Gmail bez logowania: `bun umbra gmail auth --login-hint kedrzu@gmail.com` robi Michał).
+
+Zanim spojrzysz na kolejkę, odpal `bun umbra ledger expire` (D22). Skrypt sam rozstrzyga odłożone pozycje,
+których termin minął: wątek z etykietą `Auto/Kosz` trafia do Kosza, z `Auto/Archiwizacja` wychodzi ze
+skrzynki, a wszystko inne wraca do kolejki jako nowe (`review`, z powodem i notatką). `trash`, `archive` i
+`gone` są załatwione: nie czytasz ich, a w raporcie podajesz tylko liczbę. Linia `FAILED` idzie do
+problemów, a pozycja wróci w następnym przebiegu.
+
+**Odkładanie.** Pozycję, która ma znaczenie tylko do jakiegoś dnia albo do której trzeba wrócić, odkładasz
+od razu przy przerabianiu, żeby nikt nie czytał jej drugi raz: `bun umbra ledger defer <id> --until
+<RRRR-MM-DD>|--days <n od nadejścia> --then trash|archive|review [--note "<co wtedy sprawdzić>"]`, a potem
+`ledger mark` jak zwykle. `trash` i `archive` tylko dla poczty automatów, a `trash` tylko, gdy obejmuje ją
+reguła „Kosz” w `Poczta.md` (D21). Termin do wydarzenia to dzień po nim. `review` (także dla WhatsAppa i
+Todoista) to Twoja pamięć na później, ale nie zastępuje zadania: to, co ma zrobić albo na co czeka Michał,
+jest w Todoist. Co jest odłożone: `bun umbra ledger deferred`.
 
 Potem przerabiaj kolejkę: `bun umbra ledger status` liczy nowe pozycje per miejsce, a `bun umbra
 ledger list --new` (z `--source`, `--place`, `--author`, `--since`) je wypisuje, jedna linia TSV na

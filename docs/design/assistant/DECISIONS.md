@@ -59,6 +59,8 @@ człowiekiem zostaje, dopóki sam jej nie zarchiwizuję. To, co wymaga działani
 zadaniem w Todoist, a nie markerem w Gmailu. Nie ma odkładania maili na datę.** (2026-12-11,
 właściciel: triaż ma działać jak w asystencie healed)
 
+**Zmienione przez D22**: maile można odkładać na datę.
+
 **Zastępuje** `Wymaga działania`/`Wymaga odpowiedzi`, statusy `AI/Done`/`AI/Triage` oraz odkładanie
 z `due` w rejestrze.
 
@@ -181,9 +183,9 @@ odrzucane. (2026-12-14, właściciel: „proste hooki zamiast konfiguracji label
 9443 i jego cron są zdjęte albo wstrzymane, a konfiguracja zostaje w repo (`hermes/`, `setup-hermes.sh`),
 żeby dało się do niego wrócić. Model asystenta (rejestr, `catch-up`, `on-my-plate`, Sprawy, reguły
 poczty) zostaje bez zmian, bo nie zależy od środowiska. `catch-up` uruchamia harmonogram Paseo
-codziennie o 8:00 (`/catch-up unattended`) ze strażnikiem LaunchAgent, a przebieg sam odświeża indeks
+od poniedziałku do piątku o 8:00 (`/catch-up unattended`) ze strażnikiem LaunchAgent, a przebieg sam odświeża indeks
 qmd i kończy się pushem z Paseo oraz Telegramem.** (2026-12-15, właściciel: „nie chce mi się bawić z
-Hermesem”, codziennie o 8:00)
+Hermesem”; 2026-12-19, właściciel: od poniedziałku do piątku zamiast codziennie)
 
 **Zastępuje** D1 (model w Hermesie) i D13 (cron Hermesa) w części dotyczącej środowiska.
 
@@ -289,3 +291,22 @@ właściciel: „wyłączmy ten zakaz przenoszenia wątków do kosza przez asyst
 
 **Dlaczego.** Filtr działa tylko na nową pocztę, więc stare maile tego samego rodzaju musiałem wyrzucać
 ręcznie. Kosz trzyma pocztę 30 dni, a `--remove TRASH` ją przywraca.
+
+## D22
+
+**Pozycję rejestru można odłożyć na dzień (`ledger defer`). Etykieta w Gmailu mówi, co wtedy zrobi skrypt
+bez agenta: `Auto/Kosz` wyrzuca wątek, `Auto/Archiwizacja` wyjmuje go ze skrzynki. Skrypt (`ledger expire`)
+działa na początku przebiegu, zanim agent spojrzy na kolejkę. Przedawniona pozycja bez etykiety wraca do
+kolejki i agent przegląda ją jeszcze raz.** (2026-12-21, właściciel: odkładanie w rejestrze jako pamięć
+agenta, „tą logikę już robi skrypt po stronie naszego CLI”)
+
+**Zastępuje** zdanie „Nie ma odkładania maili na datę” z D5. Poczta z terminem ważności (alerty, zaproszenia,
+koncerty) zostaje do niego w skrzynce, według reguł z `Poczta.md`. D21 obowiązuje dalej: `Auto/Kosz` dostaje
+tylko poczta objęta regułą „Kosz”.
+
+**Dlaczego.** Agent czyta taki mail raz, gdy go odkłada. Późniejsze sprzątanie to porównanie daty i etykiety,
+więc nie zużywa tokenów. Etykietę widać w Gmailu: zdjęcie jej oddaje mail agentowi.
+
+**Bezpieczniki.** Do agenta, zamiast do Kosza albo archiwum, wraca też wątek z gwiazdką, z nowszą wiadomością
+albo z obiema etykietami. Terminy i komendy daje paczka `@nzyme/assistant` (tabela `deferrals` w rejestrze),
+a etykiety i ruszanie poczty są w `cli/ledger/GmailDeferralHandler.ts`. `ledger expire --dry-run --on <dzień>` pokazuje, co by się stało.
