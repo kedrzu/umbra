@@ -304,9 +304,33 @@ agenta, „tą logikę już robi skrypt po stronie naszego CLI”)
 koncerty) zostaje do niego w skrzynce, według reguł z `Poczta.md`. D21 obowiązuje dalej: `Auto/Kosz` dostaje
 tylko poczta objęta regułą „Kosz”.
 
+**Zmienione przez D23**: akcje są w rejestrze, a w Gmailu jest jedna etykieta `Auto`.
+
 **Dlaczego.** Agent czyta taki mail raz, gdy go odkłada. Późniejsze sprzątanie to porównanie daty i etykiety,
 więc nie zużywa tokenów. Etykietę widać w Gmailu: zdjęcie jej oddaje mail agentowi.
 
 **Bezpieczniki.** Do agenta, zamiast do Kosza albo archiwum, wraca też wątek z gwiazdką, z nowszą wiadomością
 albo z obiema etykietami. Terminy i komendy daje paczka `@nzyme/assistant` (tabela `deferrals` w rejestrze),
 a etykiety i ruszanie poczty są w `cli/ledger/GmailDeferralHandler.ts`. `ledger expire --dry-run --on <dzień>` pokazuje, co by się stało.
+
+## D23
+
+**Odłożona pozycja ma w rejestrze listę akcji, które skrypt wykona w jej dniu: `ledger defer 12 --days 7
+--then label:<labelka> --then archive`. Dla poczty są to `label:<labelka>`, `unlabel:<labelka>`, `archive`,
+`trash` i `read`, zawsze na całym wątku. W Gmailu odłożony wątek z akcjami ma jedną etykietę `Auto`, która
+tylko pokazuje, że coś jest zaplanowane.** (2026-12-21, właściciel zatwierdził projekt: „Zrób to wszystko
+samodzielnie”)
+
+**Zastępuje** etykiety `Auto/Kosz` i `Auto/Archiwizacja` z D22. Reszta D22 obowiązuje dalej, a `trash`
+nadal dostaje tylko poczta objęta regułą „Kosz” (D21).
+
+**Dlaczego.** Etykieta na każdą akcję mieściła tylko jedną akcję naraz, a nowa akcja wymagała nowej etykiety
+i kodu w umbrze. Lista w rejestrze pozwala je łączyć.
+
+**Bezpieczniki.** Zdjęcie etykiety `Auto` oddaje mail agentowi, także gdy inny mail z tego wątku dostanie
+później własny plan. Do agenta wraca też wątek z gwiazdką albo z nowszą wiadomością. Mail, który sam trafił
+do Kosza, to `gone`. Przypadku „obie etykiety” już nie ma. `label:` nie dodaje Kosza ani spamu: taka lista
+kończy się jako `FAILED`, a mail zostaje odłożony.
+
+Kod jest w `@nzyme/assistant` (`defineGmailDeferralHandler`), a nie w `cli/ledger/`. Umbra tylko podaje mu
+konto w `cli/umbra.ts`.

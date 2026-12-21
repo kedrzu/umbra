@@ -7,18 +7,18 @@
   },
   "type": "module",
   "dependencies": {
-    "@nzyme/assistant": "^0.24.1",
-    "@nzyme/cli-core": "^0.24.1",
-    "@nzyme/fetch-utils": "^0.24.1",
-    "@nzyme/gcal-cli": "^0.24.1",
-    "@nzyme/gmail-cli": "^0.24.1",
-    "@nzyme/google-auth": "^0.24.1",
-    "@nzyme/ioc": "^0.24.1",
-    "@nzyme/lastfm-cli": "^0.24.1",
-    "@nzyme/secrets": "^0.24.1",
-    "@nzyme/spotify-cli": "^0.24.1",
-    "@nzyme/ticketmaster-cli": "^0.24.1",
-    "@nzyme/todoist-cli": "^0.24.1",
-    "@nzyme/whatsapp-cli": "^0.24.1"
+    "@nzyme/assistant": "^0.25.0",
+    "@nzyme/cli-core": "^0.25.0",
+    "@nzyme/fetch-utils": "^0.25.0",
+    "@nzyme/gcal-cli": "^0.25.0",
+    "@nzyme/gmail-cli": "^0.25.0",
+    "@nzyme/google-auth": "^0.25.0",
+    "@nzyme/ioc": "^0.25.0",
+    "@nzyme/lastfm-cli": "^0.25.0",
+    "@nzyme/secrets": "^0.25.0",
+    "@nzyme/spotify-cli": "^0.25.0",
+    "@nzyme/ticketmaster-cli": "^0.25.0",
+    "@nzyme/todoist-cli": "^0.25.0",
+    "@nzyme/whatsapp-cli": "^0.25.0"
   }
 }

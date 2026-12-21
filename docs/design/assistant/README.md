@@ -16,7 +16,8 @@ przycięty do jednej osoby. Decyzje z datami i uzasadnieniem: [DECISIONS.md](DEC
   nie kasuje. [D4](DECISIONS.md#d4)
 - **Skrzynka trzyma tylko to, co mam przeczytać albo czym się zająć w Gmailu.** Szum wychodzi od razu
   z labelką. Rozmowa z człowiekiem zostaje, dopóki sam jej nie zarchiwizuję. Nie ma markerów
-  `Wymaga …`, statusów `AI/*` ani odkładania na datę. [D5](DECISIONS.md#d5)
+  `Wymaga …` ani statusów `AI/*`. Mail z terminem ważności można odłożyć na dzień razem z akcjami, które
+  skrypt wtedy wykona. [D5](DECISIONS.md#d5), [D22](DECISIONS.md#d22), [D23](DECISIONS.md#d23)
 - **Triaż dzieje się w „co mam na talerzu”**, a nie w osobnej sesji. Agent pokazuje maile, których
   nie umiał przypisać, a moja odpowiedź od razu porządkuje te wątki i staje się regułą.
   [D6](DECISIONS.md#d6)
