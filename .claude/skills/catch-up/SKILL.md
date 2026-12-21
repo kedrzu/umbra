@@ -5,7 +5,7 @@ description: >-
     Todoista, przerabia to w świetle Spraw z vaulta, prowadzi zadania w Todoist (tworzy, aktualizuje,
     zamyka ze źródłem), porządkuje skrzynkę, wpisuje twarde terminy do kalendarza, aktualizuje digital
     twina, proponuje poprawki tego, co kosztuje Michała uwagę, i zapisuje, co zrobił, żeby to usłyszał.
-    Uruchamiany przez harmonogram Paseo codziennie o 8:00 (`/catch-up unattended`); ręcznie tylko na
+    Uruchamiany przez harmonogram Paseo od poniedziałku do piątku o 8:00 (`/catch-up unattended`); ręcznie tylko na
     wyraźną prośbę.
 disable-model-invocation: true
 ---

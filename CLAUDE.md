@@ -248,13 +248,13 @@ CLI `bun umbra spotify|lastfm|ticketmaster …`, `--help` przy każdej komendzie
 
 ## Poranny przebieg na harmonogramie
 
-`catch-up` odpala się **sam codziennie o 8:00** przez harmonogram Paseo (prompt `/catch-up unattended`,
+`catch-up` odpala się **sam od poniedziałku do piątku o 8:00** przez harmonogram Paseo (prompt `/catch-up unattended`,
 mode `bypassPermissions`). Konfiguracja jest odtwarzalna: `./setup-morning-routine.sh` (idempotentny,
 ustawienia w `scripts/morning-routine.env`, flagi `--status` / `--dry-run` / `--uninstall`).
 
 | Warstwa | Co robi |
 |---------|---------|
-| Harmonogram Paseo (`cron 0 8 * * *`, target `new-agent`) | Odpala świeżego agenta w tym repo. Uśpiony Mac dostaje zaległy przebieg zaraz po wybudzeniu. |
+| Harmonogram Paseo (`cron 0 8 * * 1-5`, target `new-agent`) | Odpala świeżego agenta w tym repo. Uśpiony Mac dostaje zaległy przebieg zaraz po wybudzeniu. |
 | LaunchAgent `com.sigma.morning-routine` → `scripts/morning-routine-guard.sh` | Nadrabia reboot i restart demona (Paseo przewija wtedy `nextRunAt` bez wykonania), podnosi Docker i demona. Idempotentny po `lastRunAt` harmonogramu. |
 
 **Przebieg nigdy nie zadaje pytań.** Nazywa swój workspace „☕ Poranna odprawa · <dzień> <DD.MM>” i

@@ -181,9 +181,9 @@ odrzucane. (2026-12-14, właściciel: „proste hooki zamiast konfiguracji label
 9443 i jego cron są zdjęte albo wstrzymane, a konfiguracja zostaje w repo (`hermes/`, `setup-hermes.sh`),
 żeby dało się do niego wrócić. Model asystenta (rejestr, `catch-up`, `on-my-plate`, Sprawy, reguły
 poczty) zostaje bez zmian, bo nie zależy od środowiska. `catch-up` uruchamia harmonogram Paseo
-codziennie o 8:00 (`/catch-up unattended`) ze strażnikiem LaunchAgent, a przebieg sam odświeża indeks
+od poniedziałku do piątku o 8:00 (`/catch-up unattended`) ze strażnikiem LaunchAgent, a przebieg sam odświeża indeks
 qmd i kończy się pushem z Paseo oraz Telegramem.** (2026-12-15, właściciel: „nie chce mi się bawić z
-Hermesem”, codziennie o 8:00)
+Hermesem”; 2026-12-19, właściciel: od poniedziałku do piątku zamiast codziennie)
 
 **Zastępuje** D1 (model w Hermesie) i D13 (cron Hermesa) w części dotyczącej środowiska.
 

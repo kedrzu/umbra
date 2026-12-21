@@ -13,7 +13,7 @@ our own.
 ./setup-morning-routine.sh --status # diagnostics
 ```
 
-The morning run starts `/catch-up unattended` at 8:00 through a Paseo schedule. A launchd guard
+The morning run starts `/catch-up unattended` at 8:00, Monday to Friday, through a Paseo schedule. A launchd guard
 (`scripts/morning-routine-guard.sh`) catches up a run lost to a reboot or a daemon restart. Settings are in
 `scripts/morning-routine.env`.
 
