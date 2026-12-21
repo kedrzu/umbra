@@ -2,10 +2,25 @@ import type { GmailClient } from '@nzyme/gmail-cli/defineGmailClient.js';
 import { ensureLabel } from '@nzyme/gmail-cli/ensureLabel.js';
 import { findLabel } from '@nzyme/gmail-cli/utils/findLabel.js';
 
-import type { AutoAction, DeferredMailbox, DeferredThread } from './expireDeferrals.js';
-import { AUTO_LABELS } from './expireDeferrals.js';
+/** The labels that say what happens to a deferred thread without the agent (docs/design/assistant D22). */
+export const AUTO_LABELS = { trash: 'Auto/Kosz', archive: 'Auto/Archiwizacja' } as const;
 
-export interface GmailMailbox extends DeferredMailbox {
+export type AutoAction = keyof typeof AUTO_LABELS;
+
+export const AUTO_ACTIONS = Object.keys(AUTO_LABELS) as AutoAction[];
+
+/** A thread as it is now. */
+export interface DeferredThread {
+    labels: readonly string[];
+    /** When its newest message, drafts aside, arrived or was sent. */
+    newestAt: number;
+}
+
+export interface GmailMailbox {
+    /** The thread, or `null` when Gmail no longer has it. */
+    read(threadId: string): Promise<DeferredThread | null>;
+    /** Moves the thread to the Trash or out of the inbox, and takes its `Auto/…` labels off. */
+    apply(threadId: string, action: AutoAction): Promise<void>;
     /** Puts the thread under the action's `Auto/…` label, or with `null` under none of them. */
     setAction(threadId: string, action: AutoAction | null): Promise<void>;
 }
@@ -17,7 +32,7 @@ export async function openGmailMailbox(client: GmailClient): Promise<GmailMailbo
 
     /** The ids of the `Auto/…` labels that exist, but for the one left out. */
     function autoLabelIds(except?: AutoAction): string[] {
-        return (Object.keys(AUTO_LABELS) as AutoAction[]).flatMap(action => {
+        return AUTO_ACTIONS.flatMap(action => {
             const id = action === except ? undefined : findLabel(labels, AUTO_LABELS[action])?.id;
             return id ? [id] : [];
         });

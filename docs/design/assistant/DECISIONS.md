@@ -308,5 +308,5 @@ tylko poczta objęta regułą „Kosz”.
 więc nie zużywa tokenów. Etykietę widać w Gmailu: zdjęcie jej oddaje mail agentowi.
 
 **Bezpieczniki.** Do agenta, zamiast do Kosza albo archiwum, wraca też wątek z gwiazdką, z nowszą wiadomością
-albo z obiema etykietami. Terminy trzyma tabela `umbra_deferrals` w pliku rejestru, obok tabel paczki
-`@nzyme/assistant`. `ledger expire --dry-run --on <dzień>` pokazuje, co by się stało.
+albo z obiema etykietami. Terminy i komendy daje paczka `@nzyme/assistant` (tabela `deferrals` w rejestrze),
+a etykiety i ruszanie poczty są w `cli/ledger/GmailDeferralHandler.ts`. `ledger expire --dry-run --on <dzień>` pokazuje, co by się stało.

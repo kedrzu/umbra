@@ -4,20 +4,23 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
+import { defineLedgerCommands } from '@nzyme/assistant/ledger/defineLedgerCommands.js';
+import { LedgerClock } from '@nzyme/assistant/ledger/LedgerClock.js';
 import { LedgerDatabasePath } from '@nzyme/assistant/ledger/LedgerDatabase.js';
+import { LedgerDeferrals } from '@nzyme/assistant/ledger/LedgerDeferrals.js';
 import { LedgerItems } from '@nzyme/assistant/ledger/LedgerItems.js';
+import { runCommands } from '@nzyme/cli-core/__fixtures__/runCommands.js';
 import type { GmailClient } from '@nzyme/gmail-cli/defineGmailClient.js';
 import { createContainer } from '@nzyme/ioc/Container.js';
 
-import type { Deferral } from './DeferralStore.js';
-import { DeferralStore, parseLocalDay } from './DeferralStore.js';
-import type { AutoAction, DeferredThread } from './expireDeferrals.js';
-import { decideExpiry, expireDeferrals } from './expireDeferrals.js';
+import { UmbraGmail } from '../UmbraGmail.js';
+
+import { decideExpiry, GmailDeferralHandler } from './GmailDeferralHandler.js';
 import { openGmailMailbox } from './openGmailMailbox.js';
 
 const ARRIVED = new Date('2026-12-01T10:00:00Z');
-const DUE = new Date('2026-12-08T00:00:00Z');
 const NOW = new Date('2026-12-21T08:00:00Z');
+const HOUR = 3_600_000;
 
 let dir: string;
 beforeEach(() => {
@@ -27,160 +30,168 @@ afterEach(() => {
     rmSync(dir, { recursive: true, force: true });
 });
 
-/** A ledger in a temp file with one processed item per thread, each deferred until DUE. */
-function seed(threads: string[], source = 'gmail') {
-    const container = createContainer();
+interface FakeMessage {
+    internalDate: string;
+    labelIds: string[];
+}
+
+/** Gmail with these threads, each one message that arrived at ARRIVED under the labels given. */
+function fakeGmail(threads: Record<string, string[] | Error>) {
+    const labels = [
+        { id: 'BIN', name: 'Auto/Kosz' },
+        { id: 'OUT', name: 'Auto/Archiwizacja' },
+    ];
+    const messages = new Map<string, FakeMessage[]>();
+    for (const [id, labelIds] of Object.entries(threads)) {
+        if (!(labelIds instanceof Error)) {
+            messages.set(id, [{ internalDate: String(ARRIVED.getTime()), labelIds }]);
+        }
+    }
+    const modified: string[] = [];
+    const client = {
+        call: {},
+        gmail: {
+            users: {
+                labels: { list: () => Promise.resolve({ data: { labels } }) },
+                threads: {
+                    get: ({ id }: { id: string }) => {
+                        const failure = threads[id];
+                        return failure instanceof Error
+                            ? Promise.reject(failure)
+                            : Promise.resolve({ data: { messages: messages.get(id) } });
+                    },
+                    modify: ({
+                        id,
+                        requestBody,
+                    }: {
+                        id: string;
+                        requestBody: { addLabelIds: string[]; removeLabelIds: string[] };
+                    }) => {
+                        modified.push(id);
+                        for (const message of messages.get(id) ?? []) {
+                            message.labelIds = [
+                                ...message.labelIds.filter(label => !requestBody.removeLabelIds.includes(label)),
+                                ...requestBody.addLabelIds,
+                            ];
+                        }
+                        return Promise.resolve({});
+                    },
+                },
+            },
+        },
+    } as unknown as GmailClient;
+    return { client, messages, modified };
+}
+
+/** A temp ledger with one processed item per place; a place given again is a mail an hour later in its thread. */
+function openLedger(places: string[], source = 'gmail') {
+    let signIn: () => Promise<GmailClient>;
+    const container = createContainer({
+        // `UmbraGmail` lives in each command's own container, so the fake goes there.
+        createChild: scope => {
+            const child = createContainer({ parent: container, scope });
+            child.set(UmbraGmail, { authorize: () => signIn() });
+            return child;
+        },
+    });
     container.set(LedgerDatabasePath, join(dir, 'ledger.sqlite'));
+    container.set(LedgerClock, () => NOW);
     const items = container.resolve(LedgerItems);
-    const store = container.resolve(DeferralStore);
-    const ids = threads.map(
-        place =>
+    const ids = places.map(
+        (place, index) =>
             items.record({
                 source,
-                sourceId: `m-${place}`,
+                sourceId: `m${index}`,
                 place,
                 placeName: place,
-                title: `Mail ${place}`,
-                happenedAt: ARRIVED,
+                title: `Mail ${index}`,
+                happenedAt: new Date(ARRIVED.getTime() + (places.indexOf(place) === index ? 0 : HOUR)),
                 syncedAt: ARRIVED,
             }).item.id,
     );
     items.markProcessed(ids, { outcome: 'archived', outcomeLink: null, told: true, at: ARRIVED });
-    for (const itemId of ids) {
-        store.defer({ itemId, until: DUE, note: null, at: ARRIVED });
+    const deferrals = container.resolve(LedgerDeferrals);
+
+    /** Runs `ledger …` as umbra does, with `client` as its Gmail. */
+    async function run(client: GmailClient | null, ...args: string[]) {
+        signIn = () => (client ? Promise.resolve(client) : Promise.reject(new Error('must not sign in')));
+        const { exitCode, stdout } = await runCommands({
+            commands: defineLedgerCommands({ sources: [], deferralHandler: GmailDeferralHandler }),
+            args: ['ledger', ...args],
+            container,
+        });
+        const lines = stdout.split('\n').filter(Boolean);
+        return { code: exitCode, results: lines.map(line => line.split('\t')[1]) };
     }
-    return { items, store, ids };
-}
 
-function thread(labels: string[], newestAt = ARRIVED.getTime()): DeferredThread {
-    return { labels, newestAt };
+    return { items, deferrals, ids: ids.map(String), run };
 }
-
-function fakeMailbox(threads: Record<string, DeferredThread | Error>) {
-    const applied: [string, AutoAction][] = [];
-    return {
-        applied,
-        open: () =>
-            Promise.resolve({
-                read: (id: string) => {
-                    const found = threads[id] ?? null;
-                    return found instanceof Error ? Promise.reject(found) : Promise.resolve(found);
-                },
-                apply: (id: string, action: AutoAction) => {
-                    applied.push([id, action]);
-                    return Promise.resolve();
-                },
-            }),
-    };
-}
-
-const DEFERRAL: Deferral = {
-    id: 1,
-    itemId: 1,
-    until: DUE.getTime(),
-    note: null,
-    source: 'gmail',
-    place: 't',
-    title: 'Mail',
-    happenedAt: ARRIVED.getTime(),
-};
 
 test('only an unchanged thread under exactly one Auto label skips the agent', () => {
-    const decide = (found: DeferredThread | null) => decideExpiry(DEFERRAL, found).result;
-    expect(decide(thread(['INBOX', 'Auto/Kosz']))).toBe('trash');
-    expect(decide(thread(['INBOX', 'Auto/Archiwizacja']))).toBe('archive');
-    expect(decide(thread(['INBOX', 'Security']))).toBe('review');
-    expect(decide(thread(['Auto/Kosz', 'Auto/Archiwizacja']))).toBe('review');
-    expect(decide(thread(['Auto/Kosz', 'STARRED']))).toBe('review');
-    expect(decide(thread(['Auto/Kosz'], ARRIVED.getTime() + 1))).toBe('review');
-    expect(decide(thread(['Auto/Kosz', 'TRASH']))).toBe('gone');
-    expect(decide(null)).toBe('gone');
-    expect(decideExpiry({ ...DEFERRAL, source: 'whatsapp' }, null).result).toBe('review');
+    const decide = (labels: string[], newestAt = ARRIVED.getTime()) => decideExpiry({ labels, newestAt }, ARRIVED).result;
+    expect(decide(['INBOX', 'Auto/Kosz'])).toBe('trash');
+    expect(decide(['INBOX', 'Auto/Archiwizacja'])).toBe('archive');
+    expect(decide(['INBOX', 'Security'])).toBe('review');
+    expect(decide(['Auto/Kosz', 'Auto/Archiwizacja'])).toBe('review');
+    expect(decide(['Auto/Kosz', 'STARRED'])).toBe('review');
+    expect(decide(['Auto/Kosz'], ARRIVED.getTime() + 1)).toBe('review');
+    expect(decide(['Auto/Kosz', 'TRASH'])).toBe('gone');
+    expect(decideExpiry(null, ARRIVED).result).toBe('gone');
 });
 
-test('expired mail is moved, and what has no label comes back to the queue as new', async () => {
-    const { items, store, ids } = seed(['bin', 'archive', 'read']);
-    items.link({ ids: [ids[2]!], matter: 'Sprawy/Test.md', at: ARRIVED });
-    const mailbox = fakeMailbox({
-        bin: thread(['Auto/Kosz']),
-        archive: thread(['Auto/Archiwizacja']),
-        read: thread(['INBOX']),
-    });
+test('deferring labels the thread, and on the day the label decides', async () => {
+    const gmail = fakeGmail({ bin: ['INBOX'], out: ['INBOX'], kept: ['INBOX'] });
+    const { items, deferrals, ids, run } = openLedger(['bin', 'out', 'kept']);
+    await run(gmail.client, 'defer', ids[0]!, '--days', '7', '--then', 'trash');
+    await run(gmail.client, 'defer', ids[1]!, ids[2]!, '--until', '2026-12-10', '--then', 'archive');
+    expect(gmail.messages.get('bin')?.[0]?.labelIds).toEqual(['INBOX', 'BIN']);
+    // The person takes the label off in Gmail.
+    gmail.messages.get('kept')![0]!.labelIds = ['INBOX'];
 
-    const failed = await expireDeferrals({
-        expired: store.listExpired(NOW),
-        openMailbox: mailbox.open,
-        finish: (deferral, result) => store.finish(deferral, result, NOW),
-        report: () => {},
-    });
+    const dryRun = await run(gmail.client, 'expire', '--dry-run');
+    expect(dryRun.results).toEqual(['trash', 'archive', 'review']);
+    expect(deferrals.listOpen()).toHaveLength(3);
+    expect(gmail.modified).toHaveLength(3);
 
-    expect(failed).toBe(0);
-    expect(mailbox.applied).toEqual([
-        ['bin', 'trash'],
-        ['archive', 'archive'],
-    ]);
-    expect(items.list({ state: 'new', limit: 10 }).items.map(item => item.id)).toEqual([ids[2]!]);
-    expect(items.get(ids[2]!)?.matters).toEqual(['Sprawy/Test.md']);
-    expect(store.listOpen()).toEqual([]);
+    const { code, results } = await run(gmail.client, 'expire');
+    expect(code).toBe(0);
+    expect(results).toEqual(['trash', 'archive', 'review']);
+    expect(gmail.messages.get('bin')?.[0]?.labelIds).toEqual(['INBOX', 'TRASH']);
+    expect(gmail.messages.get('out')?.[0]?.labelIds).toEqual([]);
+    expect(gmail.messages.get('kept')?.[0]?.labelIds).toEqual(['INBOX']);
+    expect(items.list({ state: 'new', limit: 10 }).items.map(item => String(item.id))).toEqual([ids[2]!]);
 });
 
-test('a dry run changes neither the mail nor the ledger', async () => {
-    const { items, store } = seed(['bin', 'read']);
-    const mailbox = fakeMailbox({ bin: thread(['Auto/Kosz']), read: thread([]) });
-    const reported: string[] = [];
+test('two mails of one thread deferred together are both done, the thread moved once', async () => {
+    const gmail = fakeGmail({ talk: ['INBOX'] });
+    gmail.messages.get('talk')!.push({ internalDate: String(ARRIVED.getTime() + HOUR), labelIds: ['INBOX'] });
+    const { items, deferrals, ids, run } = openLedger(['talk', 'talk']);
+    await run(gmail.client, 'defer', ...ids, '--until', '2026-12-10', '--then', 'archive');
+    gmail.modified.length = 0;
 
-    await expireDeferrals({
-        expired: store.listExpired(NOW),
-        openMailbox: mailbox.open,
-        report: (_, decision) => reported.push('error' in decision ? 'error' : decision.result),
-    });
-
-    expect(reported).toEqual(['trash', 'review']);
-    expect(mailbox.applied).toEqual([]);
-    expect(store.listOpen()).toHaveLength(2);
+    expect((await run(gmail.client, 'expire')).results).toEqual(['archive', 'archive']);
+    expect(gmail.modified).toEqual(['talk']);
+    expect(deferrals.listOpen()).toEqual([]);
     expect(items.list({ state: 'new', limit: 10 }).total).toBe(0);
 });
 
 test('one that fails stays deferred and the rest go on', async () => {
-    const { store, ids } = seed(['broken', 'bin']);
-    const mailbox = fakeMailbox({ broken: new Error('quota'), bin: thread(['Auto/Kosz']) });
+    const gmail = fakeGmail({ broken: new Error('quota'), bin: ['INBOX'] });
+    const { deferrals, ids, run } = openLedger(['broken', 'bin']);
+    await run(gmail.client, 'defer', ...ids, '--days', '7', '--then', 'trash');
 
-    const failed = await expireDeferrals({
-        expired: store.listExpired(NOW),
-        openMailbox: mailbox.open,
-        finish: (deferral, result) => store.finish(deferral, result, NOW),
-        report: () => {},
-    });
-
-    expect(failed).toBe(1);
-    expect(mailbox.applied).toEqual([['bin', 'trash']]);
-    expect(store.listOpen().map(row => row.itemId)).toEqual([ids[0]!]);
+    const { code, results } = await run(gmail.client, 'expire');
+    expect(code).toBe(1);
+    expect(results).toEqual(['FAILED', 'trash']);
+    expect(deferrals.listOpen().map(row => String(row.item.id))).toEqual([ids[0]!]);
 });
 
-test('an item that is not a mail comes back without opening the mailbox', async () => {
-    const { items, store, ids } = seed(['chat'], 'whatsapp');
-    await expireDeferrals({
-        expired: store.listExpired(NOW),
-        openMailbox: () => Promise.reject(new Error('must not sign in')),
-        finish: (deferral, result) => store.finish(deferral, result, NOW),
-        report: () => {},
-    });
-    expect(items.list({ state: 'new', limit: 10 }).items.map(item => item.id)).toEqual(ids);
-});
-
-test('nothing expires before its day, and deferring again replaces the date', () => {
-    const { store, ids } = seed(['t']);
-    expect(store.listExpired(new Date(DUE.getTime() - 1))).toEqual([]);
-    const later = new Date('2027-01-10T00:00:00Z');
-    store.defer({ itemId: ids[0]!, until: later, note: 'czy odpisali', at: NOW });
-    expect(store.listExpired(NOW)).toEqual([]);
-    expect(store.listOpen()).toMatchObject([{ until: later.getTime(), note: 'czy odpisali' }]);
-});
-
-test('a day is the local one, and a date that does not exist is refused', () => {
-    expect(parseLocalDay('2027-04-14')).toEqual(new Date(2027, 3, 14));
-    expect(parseLocalDay('2027-02-30')).toBeNull();
-    expect(parseLocalDay('jutro')).toBeNull();
+test('an item that is not a mail comes back without signing in to Gmail, and cannot be trashed', async () => {
+    const { items, ids, run } = openLedger(['chat'], 'whatsapp');
+    expect((await run(null, 'defer', ids[0]!, '--days', '7', '--then', 'trash')).code).toBe(1);
+    await run(null, 'defer', ids[0]!, '--days', '7');
+    expect((await run(null, 'expire')).results).toEqual(['review']);
+    expect(items.list({ state: 'new', limit: 10 }).items.map(item => String(item.id))).toEqual(ids);
 });
 
 test('the Gmail mailbox ignores drafts, reads label names and writes only the labels it owns', async () => {
