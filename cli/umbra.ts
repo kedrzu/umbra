@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { defineLedgerCommands } from '@nzyme/assistant/ledger/defineLedgerCommands.js';
 import { LedgerDatabasePath } from '@nzyme/assistant/ledger/LedgerDatabase.js';
+import { defineGmailDeferralHandler } from '@nzyme/assistant/ledger/sources/gmail/defineGmailDeferralHandler.js';
 import { execute } from '@nzyme/cli-core/execute.js';
 import { defineCalendarCommands } from '@nzyme/gcal-cli/defineCalendarCommands.js';
 import { defineGmailCommands } from '@nzyme/gmail-cli/defineGmailCommands.js';
@@ -14,10 +15,9 @@ import { defineTodoistCommands } from '@nzyme/todoist-cli/defineTodoistCommands.
 import { defineWhatsAppCommands } from '@nzyme/whatsapp-cli/defineWhatsAppCommands.js';
 
 import { defineBankCommands } from './bank/defineBankCommands.js';
-import { GmailDeferralHandler } from './ledger/GmailDeferralHandler.js';
 import { LASTFM_API_KEY, SPOTIFY_CLIENT_ID, SPOTIFY_TOKEN, TICKETMASTER_API_KEY } from './secrets.js';
 import { UMBRA_CALENDAR_OPTIONS } from './UmbraCalendar.js';
-import { UMBRA_GMAIL_AUTH } from './UmbraGmail.js';
+import { PERSONAL_GMAIL, UMBRA_GMAIL_AUTH, UmbraGmail } from './UmbraGmail.js';
 import { UmbraKeychain } from './UmbraKeychain.js';
 import { UMBRA_LEDGER, UMBRA_LEDGER_SOURCES } from './UmbraLedger.js';
 import { UmbraSecrets } from './UmbraSecrets.js';
@@ -53,8 +53,11 @@ await execute({
         // Read-only: the desktop app's database; nothing here sends a message.
         ...defineWhatsAppCommands(),
         // What reached the person and what the assistant made of it (docs/design/assistant D3).
-        // Mail put off until a day carries an `Auto/…` label for what needs no agent then (D22).
-        ...defineLedgerCommands({ sources: UMBRA_LEDGER_SOURCES, deferralHandler: GmailDeferralHandler }),
+        // Mail put off until a day keeps its actions in the ledger; the label `Auto` shows there is a plan (D23).
+        ...defineLedgerCommands({
+            sources: UMBRA_LEDGER_SOURCES,
+            deferralHandlers: [defineGmailDeferralHandler({ gmail: UmbraGmail, account: PERSONAL_GMAIL })],
+        }),
         // Private bank accounts through Enable Banking (PSD2), read-only: nothing here can move money (D17).
         ...defineBankCommands(),
     ],
