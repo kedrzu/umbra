@@ -222,7 +222,7 @@ CLI wywołanie nie wnosi schematów narzędzi do kontekstu, MCP tak, dlatego wł
 
 | Co | Jak | Skill |
 |----|-----|-------|
-| Rejestr: co do mnie dotarło i co z tym zrobiłeś | `bun umbra ledger sync / status / list / show / mark / told / note / link` | `catch-up`, `on-my-plate` |
+| Rejestr: co do mnie dotarło i co z tym zrobiłeś | `bun umbra ledger sync / status / list / show / mark / told / note / link`; odkładanie na dzień (D22): `ledger defer / deferred / expire` | `catch-up`, `on-my-plate` |
 | Poczta prywatna | `bun umbra gmail …` | `gmail` |
 | Pieniądze: konta ING i Revolut (Enable Banking, tylko odczyt) i karta kredytowa Revoluta (wyciągi z maila) | `bun umbra bank sync / export / transactions / rule add / categorize` | `bank` |
 | Zadania | `bun umbra todoist …` (bez komend kasujących) | `todoist` |

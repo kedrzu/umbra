@@ -14,6 +14,7 @@ import { defineTodoistCommands } from '@nzyme/todoist-cli/defineTodoistCommands.
 import { defineWhatsAppCommands } from '@nzyme/whatsapp-cli/defineWhatsAppCommands.js';
 
 import { defineBankCommands } from './bank/defineBankCommands.js';
+import { defineDeferralCommands } from './ledger/defineDeferralCommands.js';
 import { LASTFM_API_KEY, SPOTIFY_CLIENT_ID, SPOTIFY_TOKEN, TICKETMASTER_API_KEY } from './secrets.js';
 import { UMBRA_CALENDAR_OPTIONS } from './UmbraCalendar.js';
 import { UMBRA_GMAIL_AUTH } from './UmbraGmail.js';
@@ -53,6 +54,8 @@ await execute({
         ...defineWhatsAppCommands(),
         // What reached the person and what the assistant made of it (docs/design/assistant D3).
         ...defineLedgerCommands({ sources: UMBRA_LEDGER_SOURCES }),
+        // What to come back to: a date in the ledger, and an `Auto/…` label for what needs no agent then (D22).
+        ...defineDeferralCommands(),
         // Private bank accounts through Enable Banking (PSD2), read-only: nothing here can move money (D17).
         ...defineBankCommands(),
     ],
