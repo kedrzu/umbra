@@ -63,6 +63,9 @@ for arg in "$@"; do
     esac
 done
 
+# shellcheck source=scripts/require-main-checkout.sh
+source "$PROJECT_ROOT/scripts/require-main-checkout.sh"
+
 run() {
     if [ "$DRY_RUN" = "1" ]; then
         echo -e "  ${YELLOW}[dry-run]${NC} $*"

@@ -267,6 +267,22 @@ przypina go na górze listy (`scripts/paseo-pin.sh`, odpina wczorajszy). Workspa
 są zdjęte, a jego cron wstrzymany. Konfiguracja została w repo (`hermes/`, `setup-hermes.sh`) i `~/.hermes`,
 więc da się do niego wrócić przez `./setup-hermes.sh`.
 
+## Worktree i zmiany w kodzie
+
+Każdą sprawę mogę prowadzić w osobnym worktree Paseo. Przygotowuje go `setup.sh` (`paseo.json`), zanim
+ruszysz: `obsidian/`, `.env`, zależności, aktualny `main`. Vault, rejestr, bank, pęk kluczy i publikacje są
+wspólne dla wszystkich worktree, więc pracujesz tak samo jak w głównym repo. Gdy czegoś brakuje, odpal `bash setup.sh`.
+
+- **Zmiany w repo lądują same.** Skończoną i sprawdzoną zmianę (kod, skille, `CLAUDE.md`, docs) commitujesz i
+  odpalasz `scripts/land.sh --title "<typ>(<zakres>): …" --body "…"`, bez pytania o PR i merge. Skrypt robi testy,
+  PR, merge i aktualizuje główne repo, z którego działa poranny przebieg. Uruchamiasz go poza sandboxem (`gh`
+  w nim nie działa). Potem podajesz mi link do PR.
+  Zmiana moich reguł nadal wymaga, żebym ją najpierw zatwierdził. Sprawa bez zmian w repo nie potrzebuje PR.
+- **W głównym repo** nie commitujesz na `main`: zakładasz gałąź, lądujesz tym samym skryptem i wracasz na `main`.
+- **Repo jest publiczne**: w commitach, nazwie gałęzi, PR i plikach nie ma danych prywatnych.
+- **Worktree znika po archiwizacji**, razem z `.context/`. To, co ma zostać (wyniki, źródła publikacji), idzie do vaulta.
+- **`setup-*.sh`** instalujesz tylko z głównego repo, po wylądowaniu zmiany. W worktree działają `--status` i `--dry-run`.
+
 ## Publikowanie dokumentów
 
 Gdy trzeba komuś **wysłać link** do dokumentu (raport, zestawienie, dokumentacja, mała statyczna apka), robi to skill **`/publish`** przez `scripts/publish.py` — kontrakt w `docs/publishing.md`. Jeden projekt Cloudflare Pages = jedna subdomena = wiele niezależnych podfolderów. **Użytkownik nie robi tego ręcznie — agent publikuje sam.**
