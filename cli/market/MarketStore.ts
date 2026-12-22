@@ -125,7 +125,7 @@ export function openMarketStore(path: string) {
         mkdirSync(dirname(path), { recursive: true });
     }
     const db = new Database(path);
-    db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
+    db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;');
     db.exec(SCHEMA);
 
     const findByKey = db.query<OfferRow, [string]>('SELECT * FROM offers WHERE key = ?');
