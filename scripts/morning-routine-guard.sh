@@ -28,7 +28,9 @@ for node_bin in "$HOME"/.nvm/versions/node/*/bin(N); do
 done
 export PATH
 
-source "$SCRIPT_DIR/morning-routine.env"
+# Argument: nazwa pliku scripts/<nazwa>.env innego przebiegu z harmonogramu (domyślnie poranny).
+ROUTINE="${1:-morning-routine}"
+source "$SCRIPT_DIR/$ROUTINE.env"
 
 log() { print -r -- "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }
 
@@ -138,7 +140,7 @@ last_run_date=$(print -r -- "$schedule_state" | sed -n '3p')
 run_state=$(print -r -- "$schedule_state" | sed -n '4p')
 
 if [ -z "$schedule_id" ]; then
-    log "BŁĄD: nie znalazłem harmonogramu \"$SCHEDULE_NAME\". Odpal: $PROJECT_ROOT/setup-morning-routine.sh"
+    log "BŁĄD: nie znalazłem harmonogramu \"$SCHEDULE_NAME\". Odpal: $PROJECT_ROOT/setup-$ROUTINE.sh"
     exit 1
 fi
 

@@ -17,6 +17,10 @@ The morning run starts `/catch-up unattended` at 8:00, Monday to Friday, through
 (`scripts/morning-routine-guard.sh`) catches up a run lost to a reboot or a daemon restart. Settings are in
 `scripts/morning-routine.env`.
 
+A second schedule, `./setup-gear-watch.sh` (`scripts/gear-watch.env`), runs `/gear-watch unattended` every Thursday
+at 9:00 on the same installer and guard. It reads second-hand offers with `bun umbra market …` into
+`~/.umbra/market.sqlite`, where the searches live too, and writes what is worth a look to the vault.
+
 ### Worktrees
 
 A new Paseo worktree runs `setup.sh` by itself (`paseo.json`): it catches up with `origin/main`, links the vault

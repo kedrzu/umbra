@@ -15,6 +15,7 @@ import { defineTodoistCommands } from '@nzyme/todoist-cli/defineTodoistCommands.
 import { defineWhatsAppCommands } from '@nzyme/whatsapp-cli/defineWhatsAppCommands.js';
 
 import { defineBankCommands } from './bank/defineBankCommands.js';
+import { defineMarketCommands } from './market/defineMarketCommands.js';
 import { LASTFM_API_KEY, SPOTIFY_CLIENT_ID, SPOTIFY_TOKEN, TICKETMASTER_API_KEY } from './secrets.js';
 import { UMBRA_CALENDAR_OPTIONS } from './UmbraCalendar.js';
 import { PERSONAL_GMAIL, UMBRA_GMAIL_AUTH, UmbraGmail } from './UmbraGmail.js';
@@ -60,5 +61,7 @@ await execute({
         }),
         // Private bank accounts through Enable Banking (PSD2), read-only: nothing here can move money (D17).
         ...defineBankCommands(),
+        // Second-hand offers from classifieds, read-only: nothing here contacts a seller.
+        ...defineMarketCommands(),
     ],
 });
