@@ -246,8 +246,9 @@ kontami i reguły kategoryzacji. Linie `ERROR` trafiają do `⚠️ Problemy`.
   zostawiasz bez kategorii: zapytasz w `on-my-plate`.
 - **Zgoda kończy się za ≤ 14 dni**: zadanie „Odnów dostęp do <bank> dla asystenta” z terminem przed jej
   końcem, jeśli go nie ma.
-- Kwot ani sald nie wypisujesz w pierwszej linii raportu (push). W raporcie tylko to, co wynika z
-  zadań: „zamknąłem »Zapłać za prąd«, przelew 12.12”.
+- **W raporcie bank widać tylko przez zadania** („zamknąłem »Zapłać za prąd«, przelew 12.12”) i błędy w
+  `⚠️ Problemy`. O transakcjach, także o ich braku, i o ważnych zgodach milczysz: Michał nie chce tego w
+  podsumowaniu. Pierwsza linia (push) jest bez kwot i sald.
 
 ## Digital twin
 
