@@ -228,6 +228,7 @@ CLI wywołanie nie wnosi schematów narzędzi do kontekstu, MCP tak, dlatego wł
 | Zadania | `bun umbra todoist …` (bez komend kasujących) | `todoist` |
 | WhatsApp (tylko odczyt, z aplikacji na Macu) | `bun umbra whatsapp chats / messages / media` | `catch-up` |
 | Kalendarz (tworzenie, zmiany i kasowanie z dziennikiem) | `bun umbra calendar events / busy / create / update / delete` | `calendar` |
+| Używany sprzęt z giełd (tylko odczyt): wyszukiwania, nowe oferty, ceny w czasie | `bun umbra market search / sync / list / show / mark / check / changes` | `gear-watch` |
 | Vault | `qmd query / search / get` (CLI) | `vault` |
 | Muzyka | `bun umbra spotify / lastfm / ticketmaster …` | — |
 | Publikacja dokumentu | `python3 scripts/publish.py …` | `publish` |
@@ -262,6 +263,10 @@ przypina go na górze listy (`scripts/paseo-pin.sh`, odpina wczorajszy). Workspa
 (`ARCHIVE_ON_FINISH=0`). Raport ma sekcje z numerowanymi pozycjami i nie wypisuje kalendarza (D20). Pierwsze zdanie
 (do 220 znaków) idzie jako push z Paseo. Telegrama przebieg nie wysyła. Rejestr pisze do `~/.umbra/`, a załączniki do
 `~/.cache/gmail-cli/`: oba katalogi są dopuszczone do zapisu w sandboxie (`.claude/settings.json`).
+
+**Przegląd używanego sprzętu** (`/gear-watch unattended`, czwartek 9:00) to drugi harmonogram na tym samym
+instalatorze i guardzie: `./setup-gear-watch.sh`, ustawienia w `scripts/gear-watch.env`. Kryteria i znaleziska są
+w vaulcie (`Research/Zakupy/Okazje audio.md`), a oferty i ceny w `~/.umbra/market.sqlite`.
 
 **Hermes jest odstawiony** (decyzja z 2026-12-15, D15). Usługa gatewaya i `tailscale serve` na porcie 9443
 są zdjęte, a jego cron wstrzymany. Konfiguracja została w repo (`hermes/`, `setup-hermes.sh`) i `~/.hermes`,
@@ -318,6 +323,7 @@ wysyła tam automatycznie.
 | `catch-up` | Zaplanowany przebieg (Paseo, 8:00): rejestr → zadania, skrzynka, Sprawy, kalendarz, pamięć, propozycje |
 | `on-my-plate` | „Co mam na talerzu”: czego nie słyszałem, dziś, zadania, maile do decyzji, propozycje |
 | `gmail`, `todoist`, `calendar`, `vault`, `bank` | Jak używać narzędzi |
+| `gear-watch` | Cotygodniowy przegląd używanego sprzętu (Paseo, czwartek 9:00): nowe oferty z giełd, aktualizacja bazy i notatki |
 | `/weekly-review` | Przegląd i plan tygodnia |
 | `/research [topic]` | Research w vaulcie (**nie** internet) |
 | `/shopping-research` | Research zakupowy (plugin, tylko Claude Code) |

@@ -27,8 +27,11 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
+# Ten sam instalator obsługuje inne przebiegi z harmonogramu: ROUTINE to nazwa pliku scripts/<ROUTINE>.env
+# (tak robi np. setup-gear-watch.sh).
+ROUTINE="${ROUTINE:-morning-routine}"
 # shellcheck source=scripts/morning-routine.env
-source "$PROJECT_ROOT/scripts/morning-routine.env"
+source "$PROJECT_ROOT/scripts/$ROUTINE.env"
 
 ARCHIVE_ON_FINISH="${ARCHIVE_ON_FINISH:-1}"
 if [ "$ARCHIVE_ON_FINISH" = "1" ]; then ARCHIVE_FLAG="--archive-on-finish"; else ARCHIVE_FLAG="--no-archive-on-finish"; fi
@@ -215,6 +218,11 @@ write_plist() {
         done
     done
 
+    # Poranna rutyna jest domyślna w guardzie, więc jej plist nie potrzebuje argumentu.
+    local routine_arg=""
+    [ "$ROUTINE" = "morning-routine" ] || routine_arg="
+        <string>$ROUTINE</string>"
+
     local content
     content="<?xml version=\"1.0\" encoding=\"UTF-8\"?>
 <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">
@@ -225,7 +233,7 @@ write_plist() {
     <key>ProgramArguments</key>
     <array>
         <string>/bin/zsh</string>
-        <string>$GUARD_SCRIPT</string>
+        <string>$GUARD_SCRIPT</string>$routine_arg
     </array>
     <key>RunAtLoad</key>
     <true/>
@@ -264,7 +272,7 @@ reload_launchagent() {
 # ==========================================
 print_header() {
     echo -e "${BLUE}╔════════════════════════════════════════════════════════════╗${NC}"
-    echo -e "${BLUE}║        Poranna rutyna asystenta - harmonogram              ║${NC}"
+    printf "${BLUE}║  %-58s║${NC}\n" "$SCHEDULE_NAME"
     echo -e "${BLUE}╚════════════════════════════════════════════════════════════╝${NC}"
     echo
 }
@@ -466,7 +474,7 @@ except Exception: print("")')"
         echo "  Test ręczny  : paseo schedule run-once $schedule_id"
         echo "  Podgląd      : paseo schedule inspect $schedule_id"
         echo "  Logi guarda  : $LOG_FILE"
-        echo "  Diagnostyka  : ./setup-morning-routine.sh --status"
+        echo "  Diagnostyka  : ./setup-$ROUTINE.sh --status"
     fi
 }
 
