@@ -2,7 +2,8 @@
 set -e
 
 # Umbra Personal Assistant - Setup Script
-# Idempotent script that sets up everything needed to run the assistant
+# Idempotent script that sets up everything needed to run the assistant: in the main checkout, and in
+# every new Paseo worktree (paseo.json runs it there; agents start once it has finished).
 
 # This script lives at the project root; resolve it regardless of the caller's cwd.
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
@@ -50,12 +51,55 @@ if [ $MISSING_TOOLS -eq 1 ]; then
 fi
 
 # ==========================================
+# Worktree: catch up with main, take local files from the main checkout
+# ==========================================
+MAIN_CHECKOUT="$(git -C "$PROJECT_ROOT" rev-parse --path-format=absolute --git-common-dir)"
+MAIN_CHECKOUT="${MAIN_CHECKOUT%/.git}"
+IS_WORKTREE=0
+if [ "$MAIN_CHECKOUT" != "$PROJECT_ROOT" ]; then IS_WORKTREE=1; fi
+
+if [ "$IS_WORKTREE" = "1" ]; then
+    echo
+    echo -e "${YELLOW}Preparing the worktree (main checkout: $MAIN_CHECKOUT)...${NC}"
+
+    "$PROJECT_ROOT/scripts/sync-main.sh" || true
+
+    # Only a branch cut from main catches up with it; Paseo records the base when it cuts the worktree.
+    BASE=$(sed -n 's/.*"baseRefName": *"\([^"]*\)".*/\1/p' \
+        "$(git -C "$PROJECT_ROOT" rev-parse --absolute-git-dir)/paseo/worktree.json" 2>/dev/null || true)
+    if [ "$BASE" != "main" ]; then
+        echo -e "  ${YELLOW}!${NC} Not merging origin/main: the branch is based on ${BASE:-an unknown branch}"
+    elif git -C "$PROJECT_ROOT" merge --quiet --no-edit origin/main; then
+        echo -e "  ${GREEN}✓${NC} Branch is up to date with origin/main"
+    else
+        git -C "$PROJECT_ROOT" merge --abort 2>/dev/null || true
+        echo -e "  ${YELLOW}!${NC} Could not merge origin/main: merge it by hand"
+    fi
+
+    # A link, not a copy, so a rotated token reaches every worktree.
+    if [ -f "$MAIN_CHECKOUT/.env" ] && [ ! -e "$PROJECT_ROOT/.env" ]; then
+        ln -sfn "$MAIN_CHECKOUT/.env" "$PROJECT_ROOT/.env"
+        echo -e "  ${GREEN}✓${NC} .env -> $MAIN_CHECKOUT/.env"
+    fi
+
+    # A copy: Claude Code writes the permissions granted in this worktree here.
+    LOCAL_SETTINGS=".claude/settings.local.json"
+    if [ -f "$MAIN_CHECKOUT/$LOCAL_SETTINGS" ] && [ ! -e "$PROJECT_ROOT/$LOCAL_SETTINGS" ]; then
+        cp "$MAIN_CHECKOUT/$LOCAL_SETTINGS" "$PROJECT_ROOT/$LOCAL_SETTINGS"
+        echo -e "  ${GREEN}✓${NC} $LOCAL_SETTINGS"
+    fi
+fi
+
+# ==========================================
 # Check for .env file
 # ==========================================
 echo
 echo -e "${YELLOW}Checking configuration...${NC}"
 
-if [ ! -f "$PROJECT_ROOT/.env" ]; then
+if [ ! -f "$PROJECT_ROOT/.env" ] && [ ! -t 0 ]; then
+    echo -e "  ${RED}✗${NC} No .env in $MAIN_CHECKOUT: run ./setup.sh there in a terminal first"
+    exit 1
+elif [ ! -f "$PROJECT_ROOT/.env" ]; then
     echo "  Creating .env file from .env.example..."
     cp "$PROJECT_ROOT/.env.example" "$PROJECT_ROOT/.env"
     echo -e "  ${YELLOW}!${NC} Please edit $PROJECT_ROOT/.env with your configuration"
@@ -141,9 +185,12 @@ if command -v qmd &> /dev/null; then
         echo -e "  ${GREEN}✓${NC} Added vault collection"
     fi
 
-    # Generate embeddings (skip if already done recently)
-    echo "  Checking embeddings..."
-    qmd embed 2>/dev/null || echo -e "  ${YELLOW}!${NC} Embedding generation skipped or failed"
+    # Generate embeddings (skip if already done recently). The index is shared by all checkouts and
+    # refreshed on every prompt, so a worktree does not wait for it.
+    if [ "$IS_WORKTREE" = "0" ]; then
+        echo "  Checking embeddings..."
+        qmd embed 2>/dev/null || echo -e "  ${YELLOW}!${NC} Embedding generation skipped or failed"
+    fi
 fi
 
 # ==========================================
@@ -170,7 +217,7 @@ echo -e "  ${GREEN}✓${NC} Generated .mcp.json"
 # ==========================================
 echo
 echo -e "${YELLOW}Installing the umbra CLI...${NC}"
-bun install --cwd "$PROJECT_ROOT" > /dev/null
+bun install --frozen-lockfile --cwd "$PROJECT_ROOT" > /dev/null
 echo -e "  ${GREEN}✓${NC} bun umbra"
 
 # ==========================================

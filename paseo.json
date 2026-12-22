@@ -1,0 +1,16 @@
+{
+    "worktree": {
+        "setup": "bash setup.sh"
+    },
+    "metadataGeneration": {
+        "branchName": {
+            "instructions": "A short lowercase kebab-case slug of the topic, ASCII only, e.g. `szukanie-monitora`; for a change to this repo's code or skills `<type>/<slug>` in English (feat, fix, refactor, docs, build, chore). The repo is public: no names of people, no health, money or other private details."
+        },
+        "commitMessage": {
+            "instructions": "Conventional Commits: `<type>(<scope>): <summary>`, summary in Polish, lowercase, no trailing period, e.g. `feat(assistant): odkładanie pozycji rejestru na dzień (D22)`. The scope is optional. The repo is public: no private details."
+        },
+        "pullRequest": {
+            "instructions": "The title follows the commit style: `<type>(<scope>): <summary>`, summary in Polish. The body says in Polish what changed and why. The repo is public: no private details."
+        }
+    }
+}

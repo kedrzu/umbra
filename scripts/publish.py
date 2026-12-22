@@ -96,11 +96,22 @@ def load_credentials() -> tuple[str, str]:
     return token, account
 
 
+def main_checkout() -> Path:
+    """Glowny checkout repo; w worktree `.git` to plik wskazujacy <glowny>/.git/worktrees/<nazwa>."""
+    dot_git = REPO_ROOT / ".git"
+    if not dot_git.is_file():
+        return REPO_ROOT
+    git_dir = Path(dot_git.read_text(encoding="utf-8").split("gitdir:", 1)[1].strip())
+    return git_dir.parents[2]
+
+
 CFG = load_config()
 # STATE_ROOT trzyma manifest i kosz, SITE_ROOT to JEDYNY katalog wysylany na Pages.
 # Rozdzial jest istotny: manifest to lista wszystkich slugow, a cala ochrona opiera
 # sie na tym, ze slugow nie da sie poznac. Kosz z tego samego powodu nie moze tam byc.
-STATE_ROOT = REPO_ROOT / CFG.get("STATE_DIR", "published")
+# W worktree lustro jest jedno, w glownym checkoucie: deploy wysyla caly katalog, wiec
+# osobne (puste) lustro zdjeloby z sieci wszystkie pozostale dokumenty.
+STATE_ROOT = main_checkout() / CFG.get("STATE_DIR", "published")
 SITE_ROOT = STATE_ROOT / "site"
 MANIFEST_PATH = STATE_ROOT / "manifest.json"
 BASE_URL = CFG.get("BASE_URL", "").rstrip("/")

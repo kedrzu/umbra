@@ -17,6 +17,16 @@ The morning run starts `/catch-up unattended` at 8:00, Monday to Friday, through
 (`scripts/morning-routine-guard.sh`) catches up a run lost to a reboot or a daemon restart. Settings are in
 `scripts/morning-routine.env`.
 
+### Worktrees
+
+A new Paseo worktree runs `setup.sh` by itself (`paseo.json`): it catches up with `origin/main`, links the vault
+and the main checkout's `.env`, copies `.claude/settings.local.json` and installs dependencies. The agent's session
+starts when that is done. The ledger, bank data, keychain and published site are shared by all checkouts.
+
+`scripts/land.sh --title "…" --body "…"` lands a worktree's commits: tests, pull request, merge, and an update of
+the main checkout, which the morning run works from. The `setup-*.sh` installers write absolute paths into launchd
+and Paseo, so in a worktree they only do `--status` and `--dry-run`.
+
 ### Google Cloud
 
 One Google Cloud project and one Desktop-app OAuth client serve Gmail and Calendar. Enable the **Gmail API**
