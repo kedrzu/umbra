@@ -51,6 +51,15 @@ if [ $MISSING_TOOLS -eq 1 ]; then
 fi
 
 # ==========================================
+# Unresolved conflicts: the install below would replace a conflicted bun.lock
+# ==========================================
+if [ -n "$(git -C "$PROJECT_ROOT" ls-files --unmerged)" ]; then
+    echo
+    echo -e "${RED}Error: this checkout has unresolved conflicts. Resolve them, then run setup again.${NC}"
+    exit 1
+fi
+
+# ==========================================
 # Worktree: catch up with main, take local files from the main checkout
 # ==========================================
 MAIN_CHECKOUT="$(git -C "$PROJECT_ROOT" rev-parse --path-format=absolute --git-common-dir)"
@@ -69,6 +78,10 @@ if [ "$IS_WORKTREE" = "1" ]; then
         "$(git -C "$PROJECT_ROOT" rev-parse --absolute-git-dir)/paseo/worktree.json" 2>/dev/null || true)
     if [ "$BASE" != "main" ]; then
         echo -e "  ${YELLOW}!${NC} Not merging origin/main: the branch is based on ${BASE:-an unknown branch}"
+    # A merge already in progress is left alone: git refuses a second one, and the rollback below would
+    # discard it together with the conflicts somebody resolved.
+    elif git -C "$PROJECT_ROOT" rev-parse --verify --quiet MERGE_HEAD > /dev/null; then
+        echo -e "  ${YELLOW}!${NC} Not merging origin/main: a merge is in progress. Commit it, then run setup again"
     elif git -C "$PROJECT_ROOT" merge --quiet --no-edit origin/main; then
         echo -e "  ${GREEN}✓${NC} Branch is up to date with origin/main"
     else
