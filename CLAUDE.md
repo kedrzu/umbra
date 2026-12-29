@@ -356,6 +356,10 @@ Apka łączy się przez Tailscale: `./setup-paseo-remote.sh` (idempotentny, usta
 
 **Porty TLS**: 443 zajmuje Caddy z projektu sigma (`*:443`, także adresy Tailscale), więc Paseo ma 8443 (Hermes miał 9443). `--restart` Paseo ubija demona **razem ze wszystkimi agentami**.
 
+## Kopia katalogu Lightrooma
+
+Katalog Lightroom Classic i podglądy leżą lokalnie w `~/Pictures/Lightroom Katalog/`, **nigdy w OneDrive**: synchronizacja podmieniała otwarte bazy i Lightroom padał na „preview cache”. Po zamknięciu Lightrooma LaunchAgent pakuje sam katalog do ZIP-a w `OneDrive/Obrazy/Lightroom/Backups/`: `./setup-lightroom-backup.sh` (idempotentny, ustawienia w `scripts/lightroom-backup.env`, flagi `--status` / `--dry-run` / `--uninstall`). Starych kopii nic nie kasuje.
+
 ## Głos w Paseo (polski TTS)
 
 Czytanie odpowiedzi w trybie głosowym robi Piper (`pl_PL-mc_speech-medium`) w Dockerze: `./setup-piper-tts.sh` (idempotentny, ustawienia w `scripts/piper-tts.env`, flagi `--status` / `--dry-run` / `--restart` / `--uninstall`), serwer w `services/piper-tts/`. Paseo używa dostawcy `openai` z `providers.openai.tts.baseUrl` → `127.0.0.1:4010`; kontrakt `pcm` 24 kHz/16 bit/mono (serwer resampluje z 22,05 kHz). Ustawienia mowy demon czyta tylko przy starcie.
