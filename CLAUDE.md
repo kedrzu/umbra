@@ -225,6 +225,7 @@ CLI wywołanie nie wnosi schematów narzędzi do kontekstu, MCP tak, dlatego wł
 | Rejestr: co do mnie dotarło i co z tym zrobiłeś | `bun umbra ledger sync / status / list / show / mark / told / note / link`; odkładanie na dzień z akcjami (D22, D23): `ledger defer / deferred / expire` | `catch-up`, `on-my-plate` |
 | Poczta prywatna | `bun umbra gmail …` | `gmail` |
 | Pieniądze: konta ING i Revolut (Enable Banking, tylko odczyt) i karta kredytowa Revoluta (wyciągi z maila) | `bun umbra bank sync / export / transactions / rule add / categorize` | `bank` |
+| Inwestycje: portfel XTB z zestawień z maila (tylko odczyt), notowania ETF-ów i akcji | `bun umbra invest sync / portfolio / quote / orders` | `invest` |
 | Zadania | `bun umbra todoist …` (bez komend kasujących) | `todoist` |
 | WhatsApp (tylko odczyt, z aplikacji na Macu) | `bun umbra whatsapp chats / messages / media` | `catch-up` |
 | Kalendarz (tworzenie, zmiany i kasowanie z dziennikiem) | `bun umbra calendar events / busy / create / update / delete` | `calendar` |
@@ -322,7 +323,7 @@ wysyła tam automatycznie.
 |-------|---------|
 | `catch-up` | Zaplanowany przebieg (Paseo, 8:00): rejestr → zadania, skrzynka, Sprawy, kalendarz, pamięć, propozycje |
 | `on-my-plate` | „Co mam na talerzu”: czego nie słyszałem, dziś, zadania, maile do decyzji, propozycje |
-| `gmail`, `todoist`, `calendar`, `vault`, `bank` | Jak używać narzędzi |
+| `gmail`, `todoist`, `calendar`, `vault`, `bank`, `invest` | Jak używać narzędzi |
 | `gear-watch` | Cotygodniowy przegląd używanego sprzętu (Paseo, czwartek 9:00): nowe oferty z giełd, aktualizacja bazy i notatki |
 | `/weekly-review` | Przegląd i plan tygodnia |
 | `/research [topic]` | Research w vaulcie (**nie** internet) |

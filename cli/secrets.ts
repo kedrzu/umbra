@@ -41,3 +41,7 @@ export const TICKETMASTER_API_KEY = defineSecret('TICKETMASTER_API_KEY', {
 export const CALENDAR_TOKENS = defineSecret('CALENDAR_TOKENS', {
     description: 'Google Calendar refresh tokens by account, written by `umbra calendar auth`',
 });
+
+export const XTB_PDF_PASSWORD = defineSecret('XTB_PDF_PASSWORD', {
+    description: 'Password of the PDFs XTB mails: XTB app → Profil → Bezpieczeństwo → Hasło do dokumentów',
+});

@@ -334,3 +334,14 @@ kończy się jako `FAILED`, a mail zostaje odłożony.
 
 Kod jest w `@nzyme/assistant` (`defineGmailDeferralHandler`), a nie w `cli/ledger/`. Umbra tylko podaje mu
 konto w `cli/umbra.ts`.
+
+## D24
+
+**Portfel XTB odtwarzamy z zestawień PDF przychodzących mailem, a notowania bierzemy z Yahoo Finance
+(`bun umbra invest`). Wszystko jest tylko do odczytu.** (2026-12-30, właściciel: „tak” na budowę)
+
+**Dlaczego.** XTB wyłączyło API w marcu 2025. Logowanie do platformy automatem oznaczałoby trzymanie hasła do
+rachunku, z którego da się handlować. Hasło do PDF-ów otwiera tylko dokumenty.
+
+**Bezpieczniki.** Liczba odczytanych wierszy musi się zgadzać z nagłówkiem tabeli, a kwartał z poprzednim kwartałem
+i zleceniami pomiędzy (`GAP`). Dane są w `~/.umbra/invest.sqlite`, poza publicznym repo.
