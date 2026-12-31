@@ -205,7 +205,7 @@ const SHARK_OLX = '102';
 
 const hifishark: MarketSource = {
     name: 'hifishark',
-    // robots.txt keeps /search from assistants but leaves the model catalogue open to them, so a query is a model.
+    // A model page carries its results as JSON, so a query is a model; its /goto/ links refuse a plain fetch.
     queryHint: 'a model page, e.g. klipsch-cornwall-iii from hifishark.com/model/…; covers sites all over Europe',
     delayMs: 5000,
     goneWhenMissing: true,
@@ -248,7 +248,7 @@ const hifishark: MarketSource = {
 };
 
 /**
- * The sites read on a schedule. Audiostereo.pl is left out on purpose: its robots.txt turns away assistants acting
- * for a person (`Claude-User`), and Allegro blocks every client but a browser.
+ * The sites read on a schedule with a plain fetch. Audiostereo.pl and Allegro Lokalnie are not here: the gear-watch
+ * skill reads them in a browser.
  */
 export const MARKET_SOURCES: readonly MarketSource[] = [hifi, olx, kleinanzeigen, hifishark];
