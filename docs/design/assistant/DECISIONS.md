@@ -345,3 +345,17 @@ rachunku, z którego da się handlować. Hasło do PDF-ów otwiera tylko dokumen
 
 **Bezpieczniki.** Liczba odczytanych wierszy musi się zgadzać z nagłówkiem tabeli, a kwartał z poprzednim kwartałem
 i zleceniami pomiędzy (`GAP`). Dane są w `~/.umbra/invest.sqlite`, poza publicznym repo.
+
+## D25
+
+**Agent steruje Spotify i prowadzi własne playlisty. Utwory usuwa sam tylko z playlist, które utworzył, a z
+playlist właściciela wyłącznie na prośbę. Całych playlist i polubień nie usuwa.** (2027-01-01, właściciel
+przyjął propozycję)
+
+**Dlaczego.** Playlistę trzeba móc poprawiać, a nie tylko dokładać do niej. CLI nie ma cofania, więc
+playlisty właściciela zostają pod ochroną.
+
+**Bezpieczniki.** `playlist create` kończy opis tekstem „Playlista od asystenta” (`playlistMark` w
+`cli/umbra.ts`). Bez niego `playlist remove` odmawia, chyba że dostanie `--any-playlist`. Gdy właściciel skasuje
+ten tekst z opisu, playlista liczy się jako jego. Komend usuwających playlistę albo polubienie paczka
+`@nzyme/spotify-cli` nie ma.
