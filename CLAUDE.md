@@ -341,8 +341,8 @@ Silniki i reguły ich wyboru żyją w skillu **`web-search`** (plugin `web-searc
 |--------|----------|
 | **Exa** (`mcp__exa__*`, bez klucza) | **domyślne szukanie**: semantyczne, długi ogon polskich sklepów, kody wariantów |
 | `WebSearch` | operatory (`site:`, `filetype:`, cudzysłów), świeże newsy |
-| **Przeglądarka** (skill `browser:browser`) | strony blokujące wszystko inne (Allegro, Amazon) i żywe ceny |
-| `Bash` + `curl` / `r.jina.ai` | sitemapy, XML, PDF-y producentów |
+| **Przeglądarka** (skill `browser:browser`) | **każda strona, którą otwierasz**, także poza researchem: skill ładujesz przed pierwszą |
+| `Bash` + `curl` / `r.jina.ai` | pliki, nie strony: sitemapy, XML, PDF-y producentów |
 
 **Zasada nadrzędna: „nie znalazłem” ≠ „nie istnieje”.** Braku nie podajemy jako faktu, dopóki nie dotknęliśmy źródła pierwotnego (katalog/sitemap/cennik producenta).
 
