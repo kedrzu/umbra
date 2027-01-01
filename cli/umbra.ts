@@ -46,7 +46,14 @@ await execute({
         }),
         // Events of the personal calendars; create, change and delete without asking, every write journaled (D18).
         ...defineCalendarCommands(UMBRA_CALENDAR_OPTIONS),
-        ...defineSpotifyCommands({ provider: UmbraSecrets, token: SPOTIFY_TOKEN, clientId: SPOTIFY_CLIENT_ID }),
+        ...defineSpotifyCommands({
+            provider: UmbraSecrets,
+            token: SPOTIFY_TOKEN,
+            clientId: SPOTIFY_CLIENT_ID,
+            // Ends the description of every playlist the assistant creates: tracks may be taken out of those
+            // without asking, out of the person's own only on request (D25).
+            playlistMark: 'Playlista od asystenta',
+        }),
         ...defineLastfmCommands({ apiKey: LASTFM_API_KEY }),
         // Every locale, Polish first: the API's default `en-us` drops events published only in Polish.
         ...defineTicketmasterCommands({ apiKey: TICKETMASTER_API_KEY, locale: 'pl-pl,en-us,*' }),

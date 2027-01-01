@@ -244,7 +244,8 @@ CLI wywołanie nie wnosi schematów narzędzi do kontekstu, MCP tak, dlatego wł
 
 ### Muzyka (Spotify, Last.fm, Ticketmaster)
 CLI `bun umbra spotify|lastfm|ticketmaster …`, `--help` przy każdej komendzie, kolumny i limity w README pakietów (`node_modules/@nzyme/<pakiet>/README.md`).
-- **Spotify** = profil gustu i wyjście (playlisty, kolejka). Odczyty: `top`, `recent`, `saved`, `following`, `search`, `artist`, `album`, `playlist list/items`, `now-playing`. Zapisy: `playlist create` (prywatna), `playlist add`, `queue add` — nic nie usuwa.
+- **Spotify** = profil gustu, playlisty i sterowanie. Odczyty: `top`, `recent`, `saved`, `following`, `search`, `artist`, `album`, `playlist list/items`, `now-playing`, `devices`. Odtwarzanie: `play`, `pause`, `next`, `previous`, `volume`, `shuffle`, `transfer`, `queue add` (`--device <nazwa>` wybiera głośnik). Zapisy: `playlist create` (prywatna) / `add` / `edit` / `move` / `remove`, `save` (polubienie).
+- **Usuwanie utworów z playlist (D25)**: w playlistach, które sam utworzyłeś (poznaje je CLI po opisie), robisz to bez pytania. W moich tylko na moją prośbę, z `--any-playlist`. Moich playlist nie zmieniasz też inaczej bez prośby. Całych playlist i polubień nie usuwasz.
 - **Last.fm** = silnik odkrywania: `similar-artists`, `similar-tracks`, `tag-top`, `artist`, `chart`.
 - **Ticketmaster** = koncerty: `attractions <artysta>` → id, potem `events --artist-id … | --country PL | --city … --from --to`. Polską klubówkę (Going., eBilet) bierzesz przeglądarką.
 
