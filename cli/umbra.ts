@@ -17,12 +17,13 @@ import { defineWhatsAppCommands } from '@nzyme/whatsapp-cli/defineWhatsAppComman
 import { defineBankCommands } from './bank/defineBankCommands.js';
 import { defineInvestCommands } from './invest/defineInvestCommands.js';
 import { defineMarketCommands } from './market/defineMarketCommands.js';
-import { LASTFM_API_KEY, SPOTIFY_CLIENT_ID, SPOTIFY_TOKEN, TICKETMASTER_API_KEY } from './secrets.js';
+import { LASTFM_API_KEY, SPOTIFY_TOKEN, TICKETMASTER_API_KEY } from './secrets.js';
 import { UMBRA_CALENDAR_OPTIONS } from './UmbraCalendar.js';
 import { PERSONAL_GMAIL, UMBRA_GMAIL_AUTH, UmbraGmail } from './UmbraGmail.js';
 import { UmbraKeychain } from './UmbraKeychain.js';
 import { UMBRA_LEDGER, UMBRA_LEDGER_SOURCES } from './UmbraLedger.js';
 import { UmbraSecrets } from './UmbraSecrets.js';
+import { UmbraSpotifyClientId } from './UmbraSpotify.js';
 import { UMBRA_TODOIST_COMMENT_FOOTER, UMBRA_TODOIST_OPTIONS } from './UmbraTodoist.js';
 
 const container = createContainer();
@@ -49,7 +50,7 @@ await execute({
         ...defineSpotifyCommands({
             provider: UmbraSecrets,
             token: SPOTIFY_TOKEN,
-            clientId: SPOTIFY_CLIENT_ID,
+            clientId: UmbraSpotifyClientId,
             // Ends the description of every playlist the assistant creates: tracks may be taken out of those
             // without asking, out of the person's own only on request (D25).
             playlistMark: 'Playlista od asystenta',

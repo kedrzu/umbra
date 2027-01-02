@@ -14,10 +14,6 @@ export const GMAIL_TOKENS = defineSecret('GMAIL_TOKENS', {
     description: 'Gmail refresh tokens by account, written by `umbra gmail auth`',
 });
 
-export const SPOTIFY_CLIENT_ID = defineSecret('SPOTIFY_CLIENT_ID', {
-    description: 'Spotify app Client ID (developer.spotify.com/dashboard), PKCE needs no secret',
-});
-
 export const SPOTIFY_TOKEN = defineSecret('SPOTIFY_TOKEN', {
     description: 'Spotify refresh token, written by `umbra spotify auth`',
 });
