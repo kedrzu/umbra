@@ -10,6 +10,19 @@ Spotify zna gust i gra, a Deezer podpowiada podobnych (bez konta i klucza, D26).
 
 Logowanie robi Michał: `bun umbra spotify auth` (ważne 6 miesięcy, datę pokazuje `spotify me`).
 
+## Projekt: wyprawy muzyczne
+
+Eksploracje zapisujesz w `obsidian/Projekty/Odkrywanie Muzyki/`. Zacznij od `Odkrywanie Muzyki.md`: są tam wyprawy, dziennik
+odkryć i pomysły na następne. Każdy temat ma własną notatkę. Wzorem jest `Sing Street i lata 80.md`.
+
+- **Cel to cali artyści i albumy.** Playlista-mapa (30–40 typowych utworów, rozdziałami) służy tylko do wyboru. Do każdej
+  wyprawy dodaj listę około 10 albumów z linkiem, rokiem i powodem, a przy wydaniach z dodatkami napisz, które utwory
+  to właściwa płyta. Na mapie mogą być znani artyści, na liście albumów daj pierwszeństwo nowym.
+- **Fakty o muzyce** (kto się na kim wzorował, daty, sceny) sprawdzasz w sieci i dajesz link. Swoją ocenę oznaczasz.
+- **Wrażenia z rozmowy** („Siouxsie super, Bauhaus nie”) zapisujesz od razu w dzienniku odkryć i w notatce wyprawy, a
+  kolejne propozycje opierasz na nich. Artysta, który się spodobał, dostaje kolejność płyt i własną playlistę.
+- Wersję utworu bierz z oryginalnego albumu, nie z koncertu, remiksu ani składanki: `spotify get /search` pokazuje album i rok.
+
 ## Playlista z nową muzyką
 
 1. **Punkt wyjścia.** Artysta, nastrój albo okazja z prośby. Gdy go nie ma, weź `spotify top artists --range short`
