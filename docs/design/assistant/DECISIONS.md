@@ -359,3 +359,13 @@ playlisty właściciela zostają pod ochroną.
 `cli/umbra.ts`). Bez niego `playlist remove` odmawia, chyba że dostanie `--any-playlist`. Gdy właściciel skasuje
 ten tekst z opisu, playlista liczy się jako jego. Komend usuwających playlistę albo polubienie paczka
 `@nzyme/spotify-cli` nie ma.
+
+## D26
+
+**Muzykę odkrywamy przez publiczne API Deezera (`bun umbra deezer`), a nie przez Last.fm.** (2027-01-02,
+właściciel: „tak”)
+
+**Dlaczego.** Od 1 grudnia 2026 nowy klucz Last.fm i odczyt danych wymagają płatnego Pro. Spotify nie daje prywatnym
+aplikacjom podobnych artystów ani rekomendacji. Deezer daje je bez konta i klucza.
+
+**Czego brakuje.** Utworów podobnych do konkretnego utworu i rankingów według tagów.

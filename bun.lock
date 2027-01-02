@@ -12,7 +12,6 @@
         "@nzyme/gmail-cli": "^0.27.0",
         "@nzyme/google-auth": "^0.27.0",
         "@nzyme/ioc": "^0.27.0",
-        "@nzyme/lastfm-cli": "^0.27.0",
         "@nzyme/secrets": "^0.27.0",
         "@nzyme/spotify-cli": "^0.27.0",
         "@nzyme/ticketmaster-cli": "^0.27.0",
@@ -79,8 +78,6 @@
     "@nzyme/google-auth": ["@nzyme/google-auth@0.27.0", "", { "dependencies": { "@nzyme/cli-core": "0.27.0", "@nzyme/ioc": "0.27.0", "@nzyme/node-utils": "0.27.0", "@nzyme/secrets": "0.27.0", "@nzyme/utils": "0.27.0", "google-auth-library": "^11.3.4" } }, "sha512-hf2YhchMmHmkuVX8QWIAUzUefqXPMfGkCREJSt2dxnSVlHrE+8MoUMalWY6aIsV9K7/7jySAJJCI+xz0N/lMPA=="],
 
     "@nzyme/ioc": ["@nzyme/ioc@0.27.0", "", { "dependencies": { "@nzyme/types": "0.27.0", "@nzyme/utils": "0.27.0", "type-fest": "^6.0.3" } }, "sha512-ROU0MtPaK8yvMgWkdyYdtYUcpIUvbb2e2QVKCSQtr1VixjeIGuMxowGy0PcUJiyN9LYQQ1xidjGc7EydLRCNNA=="],
-
-    "@nzyme/lastfm-cli": ["@nzyme/lastfm-cli@0.27.0", "", { "dependencies": { "@nzyme/cli-core": "0.27.0", "@nzyme/fetch-utils": "0.27.0", "@nzyme/ioc": "0.27.0", "@nzyme/utils": "0.27.0", "ufo": "^1.6.4" } }, "sha512-fUGafPS8tmOvB+IpB07KtrW1uLLy/bvIe7CLKhArmQOcEyzAe0Kj6ooyLK/+ZrJuSwQmq+PTeFlnTdazVeGPYg=="],
 
     "@nzyme/logging": ["@nzyme/logging@0.27.0", "", { "dependencies": { "@nzyme/ioc": "0.27.0", "@nzyme/types": "0.27.0", "@nzyme/utils": "0.27.0", "chalk": "^6.0.1", "cli-highlight": "^2.1.11", "yaml": "^2.9.1" } }, "sha512-IfFjsbpO72rr2BV6lMIs//Nw2DXa3OC9c/sllXArrB5RZMzUN+HMcjVgtaNihP+7NiCb514fpfE8iD0CYredCQ=="],
 
