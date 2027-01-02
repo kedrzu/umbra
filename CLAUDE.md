@@ -231,7 +231,7 @@ CLI wywołanie nie wnosi schematów narzędzi do kontekstu, MCP tak, dlatego wł
 | Kalendarz (tworzenie, zmiany i kasowanie z dziennikiem) | `bun umbra calendar events / busy / create / update / delete` | `calendar` |
 | Używany sprzęt z giełd (tylko odczyt): wyszukiwania, nowe oferty, ceny w czasie | `bun umbra market search / sync / list / show / mark / check / changes` | `gear-watch` |
 | Vault | `qmd query / search / get` (CLI) | `vault` |
-| Muzyka | `bun umbra spotify / lastfm / ticketmaster …` | — |
+| Muzyka | `bun umbra spotify / deezer / ticketmaster …` | `music` |
 | Publikacja dokumentu | `python3 scripts/publish.py …` | `publish` |
 
 - **Logowanie i klucze robi użytkownik**, nie agent: Gmail `bun umbra gmail auth --login-hint <email>`,
@@ -242,11 +242,11 @@ CLI wywołanie nie wnosi schematów narzędzi do kontekstu, MCP tak, dlatego wł
   spraw), markery Gmaila `AI/*`, `P/*`, `Wymaga …`, `Śmieci`, `Nieaktualne`, `IMPORTANT`, odkładanie maili
   na datę, serwer MCP qmd (vault przez CLI `qmd`), serwer MCP kalendarza (kontener `umbra-calendar`).
 
-### Muzyka (Spotify, Last.fm, Ticketmaster)
-CLI `bun umbra spotify|lastfm|ticketmaster …`, `--help` przy każdej komendzie, kolumny i limity w README pakietów (`node_modules/@nzyme/<pakiet>/README.md`).
-- **Spotify** = profil gustu, playlisty i sterowanie. Odczyty: `top`, `recent`, `saved`, `following`, `search`, `artist`, `album`, `playlist list/items`, `now-playing`, `devices`. Odtwarzanie: `play`, `pause`, `next`, `previous`, `volume`, `shuffle`, `transfer`, `queue add` (`--device <nazwa>` wybiera głośnik). Zapisy: `playlist create` (prywatna) / `add` / `edit` / `move` / `remove`, `save` (polubienie).
+### Muzyka (Spotify, Deezer, Ticketmaster)
+CLI `bun umbra spotify|deezer|ticketmaster …`, `--help` przy każdej komendzie. Układanie playlist i odkrywanie: `music` skill.
+- **Spotify** = profil gustu, playlisty i sterowanie. Odczyty: `top`, `recent`, `saved`, `following`, `search`, `artist`, `album`, `playlist list/items`, `now-playing`, `devices`. Odtwarzanie: `play`, `pause`, `next`, `previous`, `volume`, `shuffle`, `transfer`, `queue add` (`--device <nazwa>` wybiera głośnik). Zapisy: `playlist create` / `add` / `edit` / `move` / `remove`, `save` (polubienie).
 - **Usuwanie utworów z playlist (D25)**: w playlistach, które sam utworzyłeś (poznaje je CLI po opisie), robisz to bez pytania. W moich tylko na moją prośbę, z `--any-playlist`. Moich playlist nie zmieniasz też inaczej bez prośby. Całych playlist i polubień nie usuwasz.
-- **Last.fm** = silnik odkrywania: `similar-artists`, `similar-tracks`, `tag-top`, `artist`, `chart`.
+- **Deezer** = silnik odkrywania, bez konta i klucza (D26): `similar-artists`, `artist-top`, `radio`.
 - **Ticketmaster** = koncerty: `attractions <artysta>` → id, potem `events --artist-id … | --country PL | --city … --from --to`. Polską klubówkę (Going., eBilet) bierzesz przeglądarką.
 
 ## Poranny przebieg na harmonogramie
@@ -325,6 +325,7 @@ wysyła tam automatycznie.
 | `catch-up` | Zaplanowany przebieg (Paseo, 8:00): rejestr → zadania, skrzynka, Sprawy, kalendarz, pamięć, propozycje |
 | `on-my-plate` | „Co mam na talerzu”: czego nie słyszałem, dziś, zadania, maile do decyzji, propozycje |
 | `gmail`, `todoist`, `calendar`, `vault`, `bank`, `invest` | Jak używać narzędzi |
+| `music` | Spotify: playlisty, odkrywanie muzyki (Deezer), sterowanie odtwarzaniem |
 | `gear-watch` | Cotygodniowy przegląd używanego sprzętu (Paseo, czwartek 9:00): nowe oferty z giełd, aktualizacja bazy i notatki |
 | `/weekly-review` | Przegląd i plan tygodnia |
 | `/research [topic]` | Research w vaulcie (**nie** internet) |

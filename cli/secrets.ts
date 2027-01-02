@@ -18,10 +18,6 @@ export const SPOTIFY_TOKEN = defineSecret('SPOTIFY_TOKEN', {
     description: 'Spotify refresh token, written by `umbra spotify auth`',
 });
 
-export const LASTFM_API_KEY = defineSecret('LASTFM_API_KEY', {
-    description: 'Last.fm API key, from https://www.last.fm/api/accounts',
-});
-
 export const TODOIST_API_TOKEN = defineSecret('TODOIST_API_TOKEN', {
     description: 'Todoist API token, from Settings → Integrations → Developer (acts as you)',
 });
